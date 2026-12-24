@@ -11,7 +11,7 @@ First recover project state from:
 
 Then implement the next unfinished roadmap work incrementally.
 
-Current next task: Phase 6 — Card execution and answer evaluation.
+Current next task: Phase 7 — Weakness detection and learner intelligence.
 Do not skip to interviews, exams, or audio until their dependencies exist.
 
 Work incrementally. Keep the app in a working state.

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseCardPayload } from "./card-types";
+import { parseCardPayload, parseLearnerAnswer } from "./card-types";
 import { coerceGeneratedCard } from "./coerce-generated";
 import { cardContentHash } from "./hash";
 import { runDeterministicQualityChecks } from "./quality";
@@ -20,6 +20,11 @@ describe("card type registry", () => {
     );
 
     expect(parsed.expectedAnswer).toEqual({ correctOptionId: "b" });
+  });
+
+  it("parses a learner answer for a practiceable card type", () => {
+    expect(parseLearnerAnswer("MULTIPLE_CHOICE", { optionId: "b" })).toEqual({ optionId: "b" });
+    expect(() => parseLearnerAnswer("MULTIPLE_CHOICE", { text: "nope" })).toThrow();
   });
 
   it("coerces multiple-choice options returned as an object map", () => {

@@ -151,6 +151,12 @@ The diagnostic:
 
 Start with a broad estimate. Refine through normal practice.
 
+Phase 6 practice notes:
+
+- Learn resumes an open `PRACTICE` attempt or selects the least-exposed approved practiceable card that has at least one skill. This is a library fallback, not the Phase 8 ranking engine. Cards generated without a skill filter may lack skill links; Explore can still open them by id.
+- After a validated evaluation, write `PRACTICE_ATTEMPT` evidence and update skill state through the existing skills path. Do not create weakness hypotheses or review schedules yet.
+- Keep attempt score, skill estimate, and review priority distinct on the Learn UI.
+
 Phase 4 diagnostic notes:
 
 - Sessions persist `plan`, `currentIndex`, and `itemLimit` so incomplete diagnostics can resume.

@@ -1,7 +1,7 @@
 import type { PrismaClient } from "@/generated/prisma/client";
 import { contentHash } from "@/server/modules/catalog/content-hash";
 import { estimateCostUsd } from "./models";
-import type { VersionedPrompt } from "./prompts/card-generation";
+import type { VersionedPrompt } from "./prompts/types";
 
 export async function persistPromptVersion(
   prisma: PrismaClient,

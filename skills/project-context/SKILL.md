@@ -109,6 +109,7 @@ These remain true unless an ADR changes them:
 - Auth identity comes from the Better Auth session. Onboarding progress lives on `LearnerProfile`.
 - Phase 4 diagnostic sessions store a resume plan on `DiagnosticSession`. See ADR 013.
 - Phase 5 library search and generation are documented in ADR 014. Approved cards are served from `/explore`.
+- Phase 6 practice execution and evaluation are documented in ADR 015. Learners practice from `/learn`.
 
 ## Checklist
 

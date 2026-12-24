@@ -78,7 +78,9 @@ Never run a reset against production. Local reset is allowed only with explicit 
 
 Use a transaction when a single user action writes multiple dependent rows, for example:
 
-- submit answer → attempt + evaluation + evidence
+- submit answer → attempt + evaluation + evidence + `UserCardState`
+
+Practice start serializes concurrent requests with a transaction advisory lock per learner and language so one open practice attempt exists at a time. Do not call the LLM inside that lock.
 - skill-state update → state + history + weakness counters
 - approve card → card status + embeddings + generation job
 

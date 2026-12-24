@@ -14,6 +14,7 @@ export function listRegisteredCardTypes() {
   return listCardTypeDefinitions().map((definition) => ({
     cardType: definition.cardType,
     generateable: definition.generateable,
+    practiceable: definition.practiceable,
   }));
 }
 

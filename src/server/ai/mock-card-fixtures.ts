@@ -15,6 +15,10 @@ function difficultyFromPrompt(prompt: string): number {
 }
 
 export function buildMockStructuredOutput(schemaName: string, prompt: string): unknown {
+  if (schemaName === "evaluation.short-answer.v1") {
+    return mockShortAnswerEvaluation(prompt);
+  }
+
   if (schemaName === "card-quality-check.v1") {
     return {
       approved: true,
@@ -91,6 +95,50 @@ function mockFillInTheBlank(seed: string, difficulty: number): MockCardFixture {
       dimensions: ["grammar"],
       notes: "Accept a past-simple verb that fits the time marker.",
     },
+  };
+}
+
+function extractLearnerAnswer(prompt: string): string {
+  const match = prompt.match(/----- LEARNER ANSWER -----\n([\s\S]*?)\n----- END LEARNER ANSWER -----/);
+  return match?.[1]?.trim() ?? "";
+}
+
+function mockShortAnswerEvaluation(prompt: string): Record<string, unknown> {
+  const answer = extractLearnerAnswer(prompt);
+  const words = answer.split(/\s+/).filter(Boolean).length;
+  const mentionsNextStep = /\b(next|will|rerun|update|then|tomorrow)\b/i.test(answer);
+  const mentionsProblem = /\b(fail|failed|delay|problem|error|missed|because)\b/i.test(answer);
+  const task = words < 3 ? 0.2 : mentionsProblem && mentionsNextStep ? 0.86 : mentionsProblem || mentionsNextStep ? 0.62 : 0.45;
+  const clarity = words < 3 ? 0.25 : words >= 8 ? 0.8 : 0.58;
+  const overall = Number(((task + clarity) / 2).toFixed(3));
+
+  return {
+    overallScore: overall,
+    dimensionScores: {
+      "task-achievement": task,
+      clarity,
+      grammar: clarity,
+      vocabulary: task,
+    },
+    dimensionConfidence: {
+      "task-achievement": 0.72,
+      clarity: 0.7,
+      grammar: 0.64,
+      vocabulary: 0.64,
+    },
+    supportingEvidence: [
+      words < 3 ? "The response is too short to assess the task." : "The mock evaluator scored task coverage and clarity.",
+    ],
+    detectedErrors: mentionsProblem && mentionsNextStep ? [] : ["The response does not clearly name both the problem and a next step."],
+    suggestedCorrections:
+      mentionsProblem && mentionsNextStep
+        ? []
+        : ["Name what failed and state the next action in one or two sentences."],
+    positiveObservations: mentionsProblem ? ["The response addresses the scenario."] : [],
+    learnerFeedback:
+      overall >= 0.7
+        ? "This written response covers the task well enough for practice feedback."
+        : "This response is usable, but it needs a clearer problem and next step.",
   };
 }
 

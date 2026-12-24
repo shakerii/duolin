@@ -224,7 +224,7 @@ async function generateOneCard(input: {
     input.diversitySeed,
   );
   const prompt = getCardGenerationPrompt(input.cardType);
-  const envelope = await generateStructuredOperation({
+  const generated = await generateStructuredOperation({
     prisma: input.prisma,
     provider: input.provider,
     userId: input.userId,
@@ -235,6 +235,7 @@ async function generateOneCard(input: {
     schemaName: prompt.promptId,
     parse: (value) => generatedCardEnvelopeSchema.parse(coerceGeneratedCard(input.cardType, value)),
   });
+  const envelope = generated.data;
 
   const parsedPayload = parseGeneratedPayload(input.cardType, envelope);
   const qualityIssues = runDeterministicQualityChecks({
@@ -270,10 +271,10 @@ async function generateOneCard(input: {
       parse: (value) => cardQualityCheckSchema.parse(value),
     });
 
-    if (!quality.approved) {
+    if (!quality.data.approved) {
       throw new DomainError(
         "VALIDATION",
-        `Generated card failed AI quality check: ${quality.issues[0] ?? "rejected"}`,
+        `Generated card failed AI quality check: ${quality.data.issues[0] ?? "rejected"}`,
       );
     }
   }

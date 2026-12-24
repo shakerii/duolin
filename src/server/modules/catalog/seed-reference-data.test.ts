@@ -38,5 +38,6 @@ describeIfDb("seedReferenceData", () => {
     expect(english?.name).toBe("English");
     expect(speaking?.parentId).toBeNull();
     expect(fluency?.parent?.slug).toBe("speaking");
-  });
+    expect(first.practiceCards).toBeGreaterThanOrEqual(42);
+  }, 20000);
 });

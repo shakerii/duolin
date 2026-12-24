@@ -17,9 +17,9 @@ Cross-session sources of truth: `AGENTS.md`, `skills/*/SKILL.md`, `docs/PROJECT_
 
 ## Current milestone
 
-**Completed:** Phase 5 — Content management and AI card generation.
+**Completed:** Phase 6 — Card execution and answer evaluation.
 
-**Next:** Phase 6 — Card execution and answer evaluation.
+**Next:** Phase 7 — Weakness detection and learner intelligence.
 
 ---
 
@@ -237,7 +237,7 @@ Diagnostic items are a seeded approved bank, not Phase 5 generation. Listening u
 - [x] Record prompt version, model, tokens, cost, latency
 - [x] Tests: invalid AI output is rejected; duplicates are not published
 
-Generation currently covers multiple choice, fill in the blank, and short answer. `/explore` searches the approved library and can request a small generation batch. Practice execution remains Phase 6.
+Generation currently covers multiple choice, fill in the blank, and short answer. `/explore` searches the approved library and can request a small generation batch. Practiceable cards can be opened from Explore into `/learn`.
 
 ---
 
@@ -256,21 +256,23 @@ Generation currently covers multiple choice, fill in the blank, and short answer
 
 ### Execution
 
-- [ ] Card renderer registry (avoid giant conditionals)
-- [ ] Answer input handling per card type
-- [ ] Focused learn UI: question, context, difficulty, skill, topic, hints, submit
-- [ ] Loading, empty, and error states
+- [x] Card renderer registry (avoid giant conditionals)
+- [x] Answer input handling per card type
+- [x] Focused learn UI: question, context, difficulty, skill, topic, hints, submit
+- [x] Loading, empty, and error states
 
 ### Evaluation
 
-- [ ] Structured evaluation contract
-- [ ] Rubric selection by card type, objectives, and goals
-- [ ] Do not score dimensions the activity cannot assess
-- [ ] Deterministic evaluation for closed card types
-- [ ] LLM evaluation for open responses, Zod-validated
-- [ ] Persist evaluator model, prompt version, rubric version
-- [ ] Learner-facing feedback after submit
-- [ ] Tests: evaluation schema; closed-type scoring; mock LLM path
+- [x] Structured evaluation contract
+- [x] Rubric selection by card type, objectives, and goals
+- [x] Do not score dimensions the activity cannot assess
+- [x] Deterministic evaluation for closed card types
+- [x] LLM evaluation for open responses, Zod-validated
+- [x] Persist evaluator model, prompt version, rubric version
+- [x] Learner-facing feedback after submit
+- [x] Tests: evaluation schema; closed-type scoring; mock LLM path
+
+Practice currently covers multiple choice, fill in the blank, and short answer. Learn resumes an open attempt or selects a least-exposed library card. Teaching, recommendation, weakness hypotheses, and review schedules remain later phases. See ADR 015.
 
 ---
 

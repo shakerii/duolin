@@ -6,8 +6,8 @@ export default function ExplorePage() {
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">Explore</h1>
         <p className="mt-2 text-muted-foreground">
-          Browse the shared card library by language, type, skill, topic, and difficulty. Practice starts from Learn
-          after evaluation is available.
+          Browse the shared card library by language, type, skill, topic, and difficulty. Open a practiceable card in
+          Learn when you want to answer it.
         </p>
       </div>
       <section className="rounded-xl border border-border bg-card p-5 shadow-sm">

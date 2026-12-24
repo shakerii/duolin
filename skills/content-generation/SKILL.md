@@ -45,7 +45,7 @@ Add a type by registering it. Do not grow a single switch component.
 
 MVP learning slice starts with multiple choice, fill-in-the-blank, and short answer.
 
-The registry lives in `src/server/modules/content/card-types.ts`. Live models sometimes return option or blank maps instead of arrays; coerce that drift before Zod parsing. Do not publish a card that still fails the registered schema.
+The registry lives in `src/server/modules/content/card-types.ts`. Practiceable types currently are multiple choice, fill in the blank, and short answer. React renderers live in `src/components/learning/card-renderers.tsx`. Live models sometimes return option or blank maps instead of arrays; coerce that drift before Zod parsing. Do not publish a card that still fails the registered schema. Public practice payloads must omit expected answers.
 
 ## Generation inputs
 

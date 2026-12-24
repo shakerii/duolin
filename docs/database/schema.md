@@ -47,9 +47,9 @@ Exact-duplicate uniqueness: `(languageId, cardType, contentHash)`. Generated car
 
 Private cards require `ownerUserId`. Shared cards survive user deletion; ownership is detached.
 
-`DiagnosticSession` identifies resumable diagnostics and stores `currentIndex`, `itemLimit`, and the selected item `plan`. `CardAttempt.kind` distinguishes diagnostic, practice, review, and interview attempts. Diagnostic attempts require `diagnosticSessionId`.
+`DiagnosticSession` identifies resumable diagnostics and stores `currentIndex`, `itemLimit`, and the selected item `plan`. `CardAttempt.kind` distinguishes diagnostic, practice, review, and interview attempts. Diagnostic attempts require `diagnosticSessionId`. Practice attempts store `rawAnswer`, `hintUsed`, and `attemptScore`.
 
-`Evaluation` is versioned per attempt. Attempt score stays on the attempt; skill estimates live elsewhere.
+`Evaluation` is versioned per attempt. Attempt score stays on the attempt; skill estimates live elsewhere. Practice evaluations record evaluator kind, provider, model, prompt version, rubric version, and evaluation logic version. `UserCardState` tracks per-user exposure and last score. Review schedules are not written by Phase 6.
 
 ## Learner intelligence
 

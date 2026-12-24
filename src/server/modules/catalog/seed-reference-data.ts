@@ -2,6 +2,7 @@ import type { PrismaClient } from "@/generated/prisma/client";
 import { GOAL_CATALOG } from "./goals";
 import { LANGUAGE_CATALOG } from "./languages";
 import { seedDiagnosticCards } from "./seed-diagnostic-cards";
+import { seedPracticeCards } from "./seed-practice-cards";
 import { OBJECTIVE_CATALOG, SKILL_CATALOG } from "./skills";
 import { TOPIC_CATALOG } from "./topics";
 import { validateReferenceCatalogs } from "./validate";
@@ -14,6 +15,7 @@ export type SeedCounts = {
   topics: number;
   goalSkills: number;
   diagnosticCards: number;
+  practiceCards: number;
 };
 
 export async function seedReferenceData(prisma: PrismaClient): Promise<SeedCounts> {
@@ -183,6 +185,7 @@ export async function seedReferenceData(prisma: PrismaClient): Promise<SeedCount
   }
 
   const diagnosticCards = await seedDiagnosticCards(prisma);
+  const practiceCards = await seedPracticeCards(prisma);
 
   const [languageCount, skillCount, objectiveCount, goalCount, topicCount, goalSkillCount] =
     await Promise.all([
@@ -202,5 +205,6 @@ export async function seedReferenceData(prisma: PrismaClient): Promise<SeedCount
     topics: topicCount,
     goalSkills: goalSkillCount,
     diagnosticCards,
+    practiceCards,
   };
 }

@@ -1,7 +1,13 @@
 import type { PrismaClient } from "@/generated/prisma/client";
 import type { LLMProvider } from "@/server/ai/providers/types";
 import { persistPromptVersion, recordAIUsage } from "@/server/ai/usage";
-import { promptVersionLabel, type VersionedPrompt } from "@/server/ai/prompts/card-generation";
+import { promptVersionLabel, type VersionedPrompt } from "@/server/ai/prompts/types";
+
+export type StructuredOperationResult<T> = {
+  data: T;
+  provider: string;
+  model: string;
+};
 
 export async function generateStructuredOperation<T>(input: {
   prisma: PrismaClient;
@@ -13,7 +19,7 @@ export async function generateStructuredOperation<T>(input: {
   model?: string;
   schemaName: string;
   parse: (value: unknown) => T;
-}): Promise<T> {
+}): Promise<StructuredOperationResult<T>> {
   await persistPromptVersion(input.prisma, input.prompt);
 
   let lastError: unknown;
@@ -42,7 +48,11 @@ export async function generateStructuredOperation<T>(input: {
         validationPassed: true,
       });
 
-      return result.data;
+      return {
+        data: result.data,
+        provider: result.provider,
+        model: result.model,
+      };
     } catch (error) {
       lastError = error;
       await recordAIUsage(input.prisma, {

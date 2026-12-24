@@ -36,7 +36,7 @@ export function SkillProfile() {
   return (
     <div className="space-y-3">
       <p className="text-sm text-muted-foreground">
-        These numbers are estimates from diagnostic evidence, not proven proficiency.
+        These numbers are working estimates from diagnostic and practice evidence.
       </p>
       <ul className="space-y-2">
         {items.map((item) => (

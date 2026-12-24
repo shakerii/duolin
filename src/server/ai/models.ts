@@ -4,6 +4,7 @@ export const AI_OPERATIONS = {
   cardGeneration: "card-generation",
   cardQualityCheck: "card-quality-check",
   cardEmbedding: "card-embedding",
+  answerEvaluation: "answer-evaluation",
 } as const;
 
 export type AIOperation = (typeof AI_OPERATIONS)[keyof typeof AI_OPERATIONS];

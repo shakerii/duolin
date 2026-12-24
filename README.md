@@ -6,7 +6,7 @@ This is not a Duolingo clone and not a linear CEFR course.
 
 ## Status
 
-Local foundation, authentication, learner profile setup, the initial diagnostic, and the shared card library are in place. Card practice and later learning-loop features are not implemented yet. See [docs/PROJECT_CONTEXT.md](docs/PROJECT_CONTEXT.md) and [docs/ROADMAP.md](docs/ROADMAP.md).
+Local foundation, authentication, learner profile setup, the initial diagnostic, the shared card library, and card practice with structured evaluation are in place. Weakness detection, recommendations, teaching, exams, interviews, and audio come later. See [docs/PROJECT_CONTEXT.md](docs/PROJECT_CONTEXT.md) and [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Stack
 
@@ -69,4 +69,4 @@ App: [http://localhost:3000](http://localhost:3000)
 
 Copy `.env.example` to `.env`. Never commit secrets. Set `BETTER_AUTH_SECRET` to a random value of at least 32 characters (`openssl rand -base64 32`). AI keys stay server-side. Set `AI_PROVIDER=openai` and `OPENAI_API_KEY` to use the OpenAI-compatible adapter at `OPENAI_BASE_URL` (default `https://api.openai.com/v1`). If no LLM key is set, the mock provider is used.
 
-After signing up, new users set languages, goals, and topics, then complete a short diagnostic before the dashboard is available. Run `pnpm db:seed` so the diagnostic card bank exists. Keep `pnpm worker` running if you generate cards from Explore.
+After signing up, new users set languages, goals, and topics, then complete a short diagnostic before the dashboard is available. Run `pnpm db:seed` so the diagnostic and practice card banks exist. Keep `pnpm worker` running if you generate cards from Explore. Open `/learn` to complete a practice card.

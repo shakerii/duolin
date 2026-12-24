@@ -1,6 +1,6 @@
 export const APP_NAV_ITEMS = [
   { href: "/dashboard", label: "Dashboard", available: true },
-  { href: "/learn", label: "Learn", available: false },
+  { href: "/learn", label: "Learn", available: true },
   { href: "/explore", label: "Explore", available: true },
   { href: "/skills", label: "Skills", available: true },
   { href: "/goals", label: "Goals", available: true },

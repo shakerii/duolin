@@ -1,6 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -275,6 +276,14 @@ export function CardLibrary() {
               {card.skills.map((skill) => skill.name).join(", ") || "No skill tags"}
               {card.topics.length ? ` · ${card.topics.map((topic) => topic.name).join(", ")}` : ""}
             </p>
+            {GENERATEABLE_TYPES.includes(card.cardType as (typeof GENERATEABLE_TYPES)[number]) ? (
+              <Link
+                href={`/learn?cardId=${card.id}`}
+                className="mt-3 inline-flex text-sm font-medium text-accent underline-offset-4 hover:underline"
+              >
+                Practice this card
+              </Link>
+            ) : null}
           </li>
         ))}
       </ul>

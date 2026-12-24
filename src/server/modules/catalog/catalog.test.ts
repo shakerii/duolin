@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { DIAGNOSTIC_ITEM_CATALOG } from "./diagnostic-items";
+import { PRACTICE_ITEM_CATALOG } from "./practice-items";
 import { GOAL_CATALOG } from "./goals";
 import { LANGUAGE_CATALOG } from "./languages";
 import { SKILL_CATALOG } from "./skills";
@@ -39,6 +40,15 @@ describe("reference catalogs", () => {
       expect(items.length).toBeGreaterThanOrEqual(8);
       expect(new Set(items.map((item) => item.topLevelSkill))).toEqual(
         new Set(["speaking", "writing", "reading", "listening"]),
+      );
+    }
+  });
+
+  it("seeds practice cards of each Phase 6 type for every catalog language", () => {
+    for (const language of LANGUAGE_CATALOG) {
+      const items = PRACTICE_ITEM_CATALOG.filter((item) => item.languageCode === language.code);
+      expect(new Set(items.map((item) => item.cardType))).toEqual(
+        new Set(["MULTIPLE_CHOICE", "FILL_IN_THE_BLANK", "SHORT_ANSWER"]),
       );
     }
   });

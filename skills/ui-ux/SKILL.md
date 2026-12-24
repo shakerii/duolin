@@ -50,7 +50,7 @@ Primary app nav:
 - History
 - Settings
 
-If a destination is not implemented, either omit it or mark it unavailable. Do not ship buttons that do nothing.
+If a destination is not implemented, either omit it or mark it unavailable. Do not ship buttons that do nothing. Learn and Explore are available. Interview and History remain unavailable until those phases land.
 
 ## Screen guidance
 
@@ -76,6 +76,8 @@ After submit, stay in flow:
 - next activity
 
 Do not force multi-page navigation for a simple card.
+
+Current Learn slice: render the card, optional hint, submit, then show evaluation, attempt score, dimension scores, detected errors, suggested corrections, stored card explanation, and next card. Teaching offers and reminder requests come later. Show loading, empty, and error states. Keep the UI focused on one card.
 
 ### Skills
 

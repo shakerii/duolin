@@ -10,7 +10,7 @@ Duolin is a new adaptive language-learning platform. The repository started empt
 
 ## What has been implemented
 
-- Project knowledge system: `AGENTS.md`, `docs/ROADMAP.md`, `skills/*/SKILL.md`, ADRs 001–013
+- Project knowledge system: `AGENTS.md`, `docs/ROADMAP.md`, `skills/*/SKILL.md`, ADRs 001–015
 - Supporting docs under `docs/product`, `docs/ai`, `docs/database`, `docs/api`
 - Runnable foundation:
   - Next.js App Router shell (landing, dashboard, unavailable feature pages)
@@ -53,14 +53,22 @@ Duolin is a new adaptive language-learning platform. The repository started empt
   - Exact hash and pgvector semantic duplicate detection
   - Prompt versions and AI usage rows for generation operations
   - Failed generation jobs do not publish the failed card
+- Phase 6 card execution and evaluation:
+  - Learn UI with a renderer registry for multiple choice, fill in the blank, and short answer
+  - Public practice payloads omit expected answers
+  - Closed types scored deterministically; short answers evaluated by a versioned LLM prompt, coerced, then Zod-validated
+  - Raw answers, evaluations, evaluator versions, and `PRACTICE_ATTEMPT` evidence persisted
+  - Skill estimates updated through the existing skills-module path; attempt score stays distinct
+  - Seeded practice bank: 3 approved practice cards per catalog language
+  - Open practice attempts resume; concurrent starts are serialized per learner/language
 
 Not implemented yet:
 
-- Practice card execution and full evaluation/teaching
+- Teaching after evaluation
 - Weakness engine and recommendations
 - Exams, interviews, audio, notifications
 - Production deployment
-- AI usage logging on evaluation and later operations
+- AI usage logging on later teaching, interview, and related operations
 
 Do not treat foundation scaffolding, unused tables, or the diagnostic seed bank as a completed learning product. Schema for later phases exists; those features are not built.
 
@@ -74,6 +82,7 @@ Do not treat foundation scaffolding, unused tables, or the diagnostic seed bank 
 - Shared card library, private progress (ADR 007)
 - Phase 4 diagnostic uses a seeded card bank and deterministic scoring (ADR 013)
 - Phase 5 library search happens before generation; `/explore` is the library UI (ADR 014)
+- Phase 6 practice execution and evaluation; `/learn` is the practice UI (ADR 015)
 
 See `AGENTS.md` for folder and dependency rules.
 
@@ -91,7 +100,7 @@ Migrated:
 - Ops: `Notification`, `NotificationPreference`, `ContentGenerationJob`, `PromptVersion`, `AIUsage`
 - Interview/audio: `InterviewSession`, `InterviewMessage`, `InterviewEvaluation`, `AudioAsset`
 
-Seeded reference data: languages, skill taxonomy, objectives, goals, topics, and 8 diagnostic cards per catalog language.
+Seeded reference data: languages, skill taxonomy, objectives, goals, topics, 8 diagnostic cards per catalog language, and 3 practice cards per catalog language.
 
 See `docs/database/schema.md`.
 
@@ -99,7 +108,7 @@ See `docs/database/schema.md`.
 
 - Auth: Better Auth email/password, Prisma adapter, session cookies
 - LLM: OpenAI-compatible adapter at `OPENAI_BASE_URL`; mock provider for tests and missing keys
-- Generation usage: prompt versions and `AIUsage` rows for card generation, quality check, and embeddings
+- Generation usage: prompt versions and `AIUsage` rows for card generation, quality check, embeddings, and short-answer evaluation
 - TTS/STT: interfaces only
 - Storage: local disk helper
 - Notifications: schema only
@@ -116,6 +125,7 @@ See `docs/database/schema.md`.
 - Live OpenAI-compatible LLM adapter is wired through the provider registry
 - Learners can set languages, goals, and topics, finish a resumable diagnostic, and see initial skill estimates
 - Learners can browse the approved card library and generate a small validated batch when the library has no match
+- Learners can complete multiple-choice, fill-in-the-blank, and short-answer cards and receive structured evaluation feedback
 
 ## Current blockers
 
@@ -124,8 +134,8 @@ See `docs/database/schema.md`.
 
 ## Next recommended tasks
 
-1. Phase 6: card execution and evaluation
-2. Phase 7: weakness detection and evidence-backed learner intelligence
+1. Phase 7: weakness detection and evidence-backed learner intelligence
+2. Phase 8: adaptive learning engine and today’s recommendation
 
 Follow `docs/ROADMAP.md`. Do not skip to interview, exam, or audio features.
 
@@ -141,13 +151,20 @@ List/query APIs in later phases must paginate and must use transactions for mult
 
 - Listening diagnostic items show transcripts until audio exists
 - Speaking diagnostic items collect written responses; pronunciation is not scored
-- Diagnostic evaluation is deterministic v1, not the Phase 6 evaluation pipeline
+- Diagnostic evaluation is deterministic v1, separate from the Phase 6 practice evaluation pipeline
 - Users who completed the Phase 3 shell can still open the dashboard and finish profile fields later
 - Stored interface language does not yet change UI copy
 - Card generation is queued; `pnpm worker` must be running
-- Explore can browse approved cards, but Learn/practice is still Phase 6
+- Learn currently practices multiple choice, fill in the blank, and short answer
+- Until Phase 8, Learn selects the least-exposed approved practiceable card rather than a ranked recommendation
+- Learn prefers cards that have at least one skill so practice can write evidence
+- Learn candidate lookup currently considers at most 50 approved practiceable cards per language
+- Generated cards created without a skill filter can lack skill and topic links
+- Teaching explanations after evaluation are still Phase 9
+- History is still unavailable even though attempts and evaluations are stored
 - Generation currently supports multiple choice, fill in the blank, and short answer
 - Mock generation produces deterministic English placeholder cards
+- Short-answer evaluation currently runs inline on submit
 
 ## Invariants
 

@@ -20,13 +20,13 @@ pnpm db:migrate
 pnpm db:seed
 ```
 
-`pnpm db:seed` upserts languages, skills, objectives, goals, topics, and the diagnostic card bank. It does not reset learner data.
+`pnpm db:seed` upserts languages, skills, objectives, goals, topics, the diagnostic card bank, and the practice card bank. It does not reset learner data.
 
 Never reset production data from application scripts.
 
 ## Schema
 
-Phase 2 migrates the full learner-intelligence model. Phase 3 adds `LearnerProfile.onboardingStep` for first-run progress. Phase 5 uses the existing `Card` embedding column for semantic duplicate search. See [schema.md](schema.md) and `skills/database/SKILL.md`.
+Phase 2 migrates the full learner-intelligence model. Phase 3 adds `LearnerProfile.onboardingStep` for first-run progress. Phase 5 uses the existing `Card` embedding column for semantic duplicate search. Phase 6 stores practice attempts, versioned evaluations, and `UserCardState` exposure. See [schema.md](schema.md) and `skills/database/SKILL.md`.
 
 ## Helpers
 

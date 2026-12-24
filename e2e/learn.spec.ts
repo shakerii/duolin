@@ -1,0 +1,66 @@
+import { expect, test } from "@playwright/test";
+
+async function completeOnboarding(page: import("@playwright/test").Page) {
+  await expect(page.getByRole("heading", { name: /welcome/i })).toBeVisible();
+  await page.getByRole("button", { name: "Continue" }).click();
+
+  await expect(page.getByLabel("Native language")).toBeVisible();
+  await page.getByLabel("Native language").selectOption({ label: "Persian · فارسی" });
+  await page.getByLabel("Preferred explanation language").selectOption({ label: "English · English" });
+  await page.getByLabel("Interface language").selectOption({ label: "English · English" });
+  await page.getByLabel("Target language").selectOption({ label: "English · English" });
+  await page.getByRole("button", { name: "Save languages" }).click();
+
+  await expect(page.getByRole("heading", { name: "Goals" })).toBeVisible();
+  await page.getByRole("checkbox", { name: /General English/i }).check();
+  await page.getByRole("button", { name: "Save goals" }).click();
+
+  await expect(page.getByRole("button", { name: "Save topics" })).toBeVisible();
+  await page.getByRole("button", { name: "Save topics" }).click();
+
+  await page.getByRole("button", { name: "Start or resume diagnostic" }).click();
+
+  for (let index = 0; index < 8; index += 1) {
+    await expect(page.getByRole("button", { name: "Submit answer" })).toBeVisible();
+    const radios = page.getByRole("radio");
+    if ((await radios.count()) > 0) {
+      await radios.first().check();
+    } else {
+      await page.getByLabel("Diagnostic response").fill(
+        "I missed the meeting because I was ill and I can talk tomorrow about the decision and the next step.",
+      );
+    }
+    await page.getByRole("button", { name: "Submit answer" }).click();
+  }
+
+  await expect(page.getByRole("heading", { name: "Skills" })).toBeVisible();
+}
+
+test("learner can submit a practice card and see evaluation feedback", async ({ page }) => {
+  const email = `e2e-practice-${Date.now()}@example.com`;
+  await page.goto("/sign-up");
+  await page.getByLabel("Name").fill("Practice Tester");
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Password").fill("password1");
+  await page.getByRole("button", { name: "Create account" }).click();
+  await completeOnboarding(page);
+
+  await page.goto("/learn");
+  await expect(page.getByRole("heading", { name: "Learn" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Submit answer" })).toBeVisible();
+
+  const radios = page.getByRole("radio");
+  if ((await radios.count()) > 0) {
+    await radios.first().check();
+  } else if ((await page.getByLabel(/Blank /).count()) > 0) {
+    await page.getByLabel(/Blank /).first().fill("sent");
+  } else {
+    await page.getByLabel("Your answer").fill(
+      "The payment check failed, so I will rerun it and update the client tomorrow.",
+    );
+  }
+
+  await page.getByRole("button", { name: "Submit answer" }).click();
+  await expect(page.getByRole("heading", { name: "Evaluation" })).toBeVisible();
+  await expect(page.getByText(/attempt score/i)).toBeVisible();
+});

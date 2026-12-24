@@ -50,6 +50,7 @@ tRPC:
 - `assessment.status` / `assessment.startOrResume` / `assessment.submit`
 - `card.types` / `card.search` / `card.get`
 - `card.findOrGenerate` / `card.requestGeneration` / `card.generationJob`
+- `learning.startOrResume` / `learning.hint` / `learning.submit`
 
 ## Foundation
 
