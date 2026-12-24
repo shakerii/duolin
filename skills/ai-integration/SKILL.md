@@ -23,8 +23,10 @@ Rules:
 - Adapters live in `src/server/ai/providers/`.
 - A registry selects provider + model by operation type.
 - Capability checks are explicit. Do not assume every provider can embed, speak, or return JSON schema output.
-- First live adapter: OpenAI. Tests and missing-key local fallback: mock provider.
+- First live adapter: OpenAI-compatible HTTP API. Tests and missing-key local fallback: mock provider.
+- Configure `OPENAI_BASE_URL` for official OpenAI or a compatible gateway. Default: `https://api.openai.com/v1`.
 - API keys stay on the server. Never expose them through tRPC or `NEXT_PUBLIC_*`.
+- `getLLMProvider()` returns mock whenever `NODE_ENV=test`.
 
 ## Model selection
 

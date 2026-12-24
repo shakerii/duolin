@@ -1,14 +1,35 @@
-import { getEnv } from "@/lib/env";
+import { getEnv, type AppEnv } from "@/lib/env";
 import { MockLLMProvider } from "./mock-provider";
+import { OpenAILLMProvider } from "./openai-provider";
 import type { LLMProvider } from "./types";
+
+export function resolveLLMProviderId(env: AppEnv): "mock" | "openai" {
+  if (env.NODE_ENV === "test") {
+    return "mock";
+  }
+
+  if (env.AI_PROVIDER === "openai" && env.OPENAI_API_KEY) {
+    return "openai";
+  }
+
+  return "mock";
+}
 
 export function getLLMProvider(): LLMProvider {
   const env = getEnv();
-  const wantsOpenAI = env.AI_PROVIDER === "openai" && Boolean(env.OPENAI_API_KEY);
+  const providerId = resolveLLMProviderId(env);
 
-  if (wantsOpenAI) {
-    // Live OpenAI adapter is added when generation/evaluation phases start.
-    console.warn("OpenAI provider requested but adapter is not implemented yet; using mock.");
+  if (providerId === "openai" && env.OPENAI_API_KEY) {
+    return new OpenAILLMProvider({
+      apiKey: env.OPENAI_API_KEY,
+      baseUrl: env.OPENAI_BASE_URL,
+      defaultModel: env.OPENAI_MODEL,
+      embeddingModel: env.OPENAI_EMBEDDING_MODEL,
+    });
+  }
+
+  if (env.AI_PROVIDER === "openai" && env.NODE_ENV !== "test") {
+    console.warn("OpenAI provider requested without OPENAI_API_KEY; using mock.");
   }
 
   return new MockLLMProvider();

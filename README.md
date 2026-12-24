@@ -67,6 +67,6 @@ App: [http://localhost:3000](http://localhost:3000)
 
 ## Environment
 
-Copy `.env.example` to `.env`. Never commit secrets. Set `BETTER_AUTH_SECRET` to a random value of at least 32 characters (`openssl rand -base64 32`). AI keys stay server-side. If no LLM key is set, the mock provider is used.
+Copy `.env.example` to `.env`. Never commit secrets. Set `BETTER_AUTH_SECRET` to a random value of at least 32 characters (`openssl rand -base64 32`). AI keys stay server-side. Set `AI_PROVIDER=openai` and `OPENAI_API_KEY` to use the OpenAI-compatible adapter at `OPENAI_BASE_URL` (default `https://api.openai.com/v1`). If no LLM key is set, the mock provider is used.
 
 After signing up, new users complete the onboarding shell before the dashboard is available.

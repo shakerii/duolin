@@ -15,4 +15,10 @@ describe("getEnv", () => {
     expect(env.BETTER_AUTH_SECRET.length).toBeGreaterThanOrEqual(32);
     expect(env.BETTER_AUTH_URL.length).toBeGreaterThan(0);
   });
+
+  it("uses a valid OpenAI-compatible base URL", () => {
+    const env = getEnv();
+    expect(env.OPENAI_BASE_URL).toMatch(/^https?:\/\//);
+    expect(env.OPENAI_MODEL.length).toBeGreaterThan(0);
+  });
 });

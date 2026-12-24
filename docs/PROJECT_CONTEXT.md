@@ -10,7 +10,7 @@ Duolin is a new adaptive language-learning platform. The repository started empt
 
 ## What has been implemented
 
-- Project knowledge system: `AGENTS.md`, `docs/ROADMAP.md`, `skills/*/SKILL.md`, ADRs 001–011
+- Project knowledge system: `AGENTS.md`, `docs/ROADMAP.md`, `skills/*/SKILL.md`, ADRs 001–012
 - Supporting docs under `docs/product`, `docs/ai`, `docs/database`, `docs/api`
 - Runnable foundation:
   - Next.js App Router shell (landing, dashboard, unavailable feature pages)
@@ -33,6 +33,10 @@ Duolin is a new adaptive language-learning platform. The repository started empt
   - Next.js `proxy.ts` plus layout checks for app, auth, and onboarding routes
   - `LearnerProfile` created on sign-up; incomplete users are redirected to `/onboarding`
   - Onboarding shell can be completed; language/goal/diagnostic steps are not built yet
+- OpenAI-compatible LLM adapter:
+  - Chat Completions, JSON structured output, and embeddings
+  - Configurable `OPENAI_BASE_URL` (default `https://api.openai.com/v1`)
+  - Mock fallback when the key is missing; tests always use mock
 
 Not implemented yet:
 
@@ -41,7 +45,7 @@ Not implemented yet:
 - Weakness engine and recommendations
 - Exams, interviews, audio, notifications
 - Production deployment
-- Live OpenAI adapter
+- AI usage logging on live operations
 
 Do not treat foundation scaffolding, unused tables, or the onboarding shell as a completed learning product. Schema for later phases exists; those features are not built.
 
@@ -51,7 +55,7 @@ Do not treat foundation scaffolding, unused tables, or the onboarding shell as a
 - Next.js App Router + tRPC + Prisma + PostgreSQL/pgvector + Redis/BullMQ
 - Better Auth sessions (ADR 004, ADR 011)
 - Learner preferences and onboarding completion live on `LearnerProfile`, not the Better Auth `user` table (ADR 010)
-- AI behind provider interfaces; mock provider for tests and missing keys (ADR 003)
+- AI behind provider interfaces; OpenAI-compatible live adapter and mock fallback (ADR 003, ADR 012)
 - Shared card library, private progress (ADR 007)
 
 See `AGENTS.md` for folder and dependency rules.
@@ -77,7 +81,7 @@ See `docs/database/schema.md`.
 ## Current providers and integrations
 
 - Auth: Better Auth email/password, Prisma adapter, session cookies
-- LLM: interface + mock provider; OpenAI adapter not implemented yet
+- LLM: OpenAI-compatible adapter at `OPENAI_BASE_URL`; mock provider for tests and missing keys
 - TTS/STT: interfaces only
 - Storage: local disk helper
 - Notifications: schema only
@@ -91,6 +95,7 @@ See `docs/database/schema.md`.
 - Runnable local foundation boots; health checks report database, Redis, and mock AI as available
 - Domain schema migrated on a fresh database; reference catalogs seeded idempotently
 - Users can sign up, sign in, sign out, and complete the onboarding shell
+- Live OpenAI-compatible LLM adapter is wired through the provider registry
 
 ## Current blockers
 

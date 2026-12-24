@@ -11,7 +11,7 @@ The product depends on LLMs, embeddings, TTS, and STT. Coupling domain logic to 
 
 All model access goes through provider interfaces and a registry.
 
-- First live LLM/embedding adapter: OpenAI
+- First live LLM/embedding adapter: OpenAI-compatible HTTP API (ADR 012)
 - Default automated tests and missing-key local fallback: mock provider
 - Models are configured per operation
 - Structured outputs are Zod-validated

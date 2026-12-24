@@ -63,6 +63,7 @@ Cross-session sources of truth: `AGENTS.md`, `skills/*/SKILL.md`, `docs/PROJECT_
 - [x] Add `.env.example`
 - [x] Add scripts: `dev`, `worker`, `test`, `typecheck`, `db:*`
 - [x] Add mock `LLMProvider` and provider registry skeleton
+- [x] Add OpenAI-compatible live LLM adapter
 - [x] Add BullMQ queue/worker skeleton
 - [x] Wire Vitest
 - [x] Wire Playwright

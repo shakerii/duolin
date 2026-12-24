@@ -39,3 +39,5 @@ Search the library before generating. Send compact learner context. Log tokens a
 ## Testing
 
 Default tests mock providers. Live calls are opt-in.
+
+The live adapter is OpenAI-compatible. Set `AI_PROVIDER=openai`, `OPENAI_API_KEY`, and `OPENAI_BASE_URL` (default `https://api.openai.com/v1`). If the key is missing, the registry falls back to mock.
