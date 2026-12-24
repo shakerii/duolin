@@ -43,7 +43,7 @@ Cards are library content. Queryable fields are relational: language, type, diff
 
 Join tables: `CardSkill`, `CardTopic`, `CardGoal`, `CardObjective`.
 
-Exact-duplicate uniqueness: `(languageId, cardType, contentHash)`.
+Exact-duplicate uniqueness: `(languageId, cardType, contentHash)`. Generated cards hash normalized language, type, instructions, scenario, content, and expected answer. Semantic duplicate search uses `Card.embedding` and `embeddingModel`.
 
 Private cards require `ownerUserId`. Shared cards survive user deletion; ownership is detached.
 

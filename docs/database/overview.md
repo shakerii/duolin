@@ -26,7 +26,7 @@ Never reset production data from application scripts.
 
 ## Schema
 
-Phase 2 migrates the full learner-intelligence model. Phase 3 adds `LearnerProfile.onboardingStep` for first-run progress. See [schema.md](schema.md) and `skills/database/SKILL.md`.
+Phase 2 migrates the full learner-intelligence model. Phase 3 adds `LearnerProfile.onboardingStep` for first-run progress. Phase 5 uses the existing `Card` embedding column for semantic duplicate search. See [schema.md](schema.md) and `skills/database/SKILL.md`.
 
 ## Helpers
 

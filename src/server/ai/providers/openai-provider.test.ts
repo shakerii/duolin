@@ -72,7 +72,11 @@ describe("OpenAILLMProvider", () => {
           return value as { ok: boolean };
         },
       }),
-    ).resolves.toEqual({ ok: true });
+    ).resolves.toMatchObject({
+      data: { ok: true },
+      provider: "openai",
+      model: "gpt-4.1-mini",
+    });
   });
 
   it("returns embeddings from the compatible embeddings endpoint", async () => {
@@ -90,7 +94,11 @@ describe("OpenAILLMProvider", () => {
       fetchImpl,
     });
 
-    await expect(provider.generateEmbedding({ input: "past tense" })).resolves.toEqual([0.1, 0.2, 0.3]);
+    await expect(provider.generateEmbedding({ input: "past tense" })).resolves.toMatchObject({
+      embedding: [0.1, 0.2, 0.3],
+      provider: "openai",
+      model: "text-embedding-3-small",
+    });
     expect(fetchImpl).toHaveBeenCalledWith(
       "https://api.gapgpt.ir/v1/embeddings",
       expect.objectContaining({ method: "POST" }),

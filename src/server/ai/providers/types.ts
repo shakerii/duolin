@@ -20,16 +20,31 @@ export type StructuredGenerationRequest<T> = {
   parse: (value: unknown) => T;
 };
 
+export type StructuredGenerationResult<T> = {
+  data: T;
+  provider: string;
+  model: string;
+  inputTokens?: number;
+  outputTokens?: number;
+};
+
 export type EmbeddingRequest = {
   input: string;
   model?: string;
 };
 
+export type EmbeddingResult = {
+  embedding: number[];
+  provider: string;
+  model: string;
+  inputTokens?: number;
+};
+
 export interface LLMProvider {
   readonly id: string;
   generateText(request: TextGenerationRequest): Promise<TextGenerationResult>;
-  generateStructured<T>(request: StructuredGenerationRequest<T>): Promise<T>;
-  generateEmbedding(request: EmbeddingRequest): Promise<number[]>;
+  generateStructured<T>(request: StructuredGenerationRequest<T>): Promise<StructuredGenerationResult<T>>;
+  generateEmbedding(request: EmbeddingRequest): Promise<EmbeddingResult>;
 }
 
 export type TTSRequest = {

@@ -48,6 +48,8 @@ tRPC:
 - `topic.catalog` / `topic.mine` / `topic.save` / `topic.createCustom`
 - `skill.taxonomy` / `skill.objectives` / `skill.states`
 - `assessment.status` / `assessment.startOrResume` / `assessment.submit`
+- `card.types` / `card.search` / `card.get`
+- `card.findOrGenerate` / `card.requestGeneration` / `card.generationJob`
 
 ## Foundation
 

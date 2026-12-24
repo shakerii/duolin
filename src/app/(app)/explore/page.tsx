@@ -1,10 +1,18 @@
-import { UnavailableFeature } from "@/components/layout/unavailable-feature";
+import { CardLibrary } from "@/components/cards/card-library";
 
 export default function ExplorePage() {
   return (
-    <UnavailableFeature
-      title="Explore"
-      description="Manual topic and skill exploration is not available yet. Recommendations will never be the only path once this ships."
-    />
+    <div className="max-w-3xl space-y-6">
+      <div>
+        <h1 className="text-2xl font-semibold tracking-tight">Explore</h1>
+        <p className="mt-2 text-muted-foreground">
+          Browse the shared card library by language, type, skill, topic, and difficulty. Practice starts from Learn
+          after evaluation is available.
+        </p>
+      </div>
+      <section className="rounded-xl border border-border bg-card p-5 shadow-sm">
+        <CardLibrary />
+      </section>
+    </div>
   );
 }

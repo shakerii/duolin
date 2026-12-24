@@ -17,9 +17,9 @@ Cross-session sources of truth: `AGENTS.md`, `skills/*/SKILL.md`, `docs/PROJECT_
 
 ## Current milestone
 
-**Completed:** Phase 4 — Learner profile and initial assessment.
+**Completed:** Phase 5 — Content management and AI card generation.
 
-**Next:** Phase 5 — Content management and AI card generation.
+**Next:** Phase 6 — Card execution and answer evaluation.
 
 ---
 
@@ -116,10 +116,10 @@ Cross-session sources of truth: `AGENTS.md`, `skills/*/SKILL.md`, `docs/PROJECT_
 
 - [x] Use transactions for multi-step learner-state writes
 - [x] Paginate all unbounded list queries
-- [ ] Avoid N+1 in card and skill queries
+- [x] Avoid N+1 in card and skill queries
 - [x] Keep queryable properties relational; JSON only for flexible payloads
 
-Learner-state writes from the diagnostic use `withTransaction`. User goal, topic, and skill-state lists paginate. Card-library query patterns still land in Phase 5.
+Learner-state writes from the diagnostic use `withTransaction`. User goal, topic, and skill-state lists paginate. Library search loads card metadata with relation includes and paginates.
 
 ---
 
@@ -217,25 +217,27 @@ Diagnostic items are a seeded approved bank, not Phase 5 generation. Listening u
 
 ### Card system
 
-- [ ] Card type registry
-- [ ] Card metadata and versioning
-- [ ] Difficulty 0–10 as a card property
-- [ ] Content statuses: DRAFT, VALIDATING, APPROVED, REJECTED, ARCHIVED
-- [ ] Library search by language, type, skill, topic, difficulty
+- [x] Card type registry
+- [x] Card metadata and versioning
+- [x] Difficulty 0–10 as a card property
+- [x] Content statuses: DRAFT, VALIDATING, APPROVED, REJECTED, ARCHIVED
+- [x] Library search by language, type, skill, topic, difficulty
 
 ### Generation
 
-- [ ] Prompt templates under `src/server/ai/prompts/`
-- [ ] Compact generation context (no full learner history)
-- [ ] On-demand generation: search library first
-- [ ] Small-batch generation when the library lacks candidates
-- [ ] Runtime Zod validation of generated cards
-- [ ] Deterministic quality checks
-- [ ] Optional AI quality-check step
-- [ ] Content hash + exact duplicate detection
-- [ ] Embedding + pgvector semantic duplicate detection
-- [ ] Record prompt version, model, tokens, cost, latency
-- [ ] Tests: invalid AI output is rejected; duplicates are not published
+- [x] Prompt templates under `src/server/ai/prompts/`
+- [x] Compact generation context (no full learner history)
+- [x] On-demand generation: search library first
+- [x] Small-batch generation when the library lacks candidates
+- [x] Runtime Zod validation of generated cards
+- [x] Deterministic quality checks
+- [x] Optional AI quality-check step
+- [x] Content hash + exact duplicate detection
+- [x] Embedding + pgvector semantic duplicate detection
+- [x] Record prompt version, model, tokens, cost, latency
+- [x] Tests: invalid AI output is rejected; duplicates are not published
+
+Generation currently covers multiple choice, fill in the blank, and short answer. `/explore` searches the approved library and can request a small generation batch. Practice execution remains Phase 6.
 
 ---
 

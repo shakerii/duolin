@@ -1,11 +1,11 @@
 import type { Prisma, PrismaClient } from "@/generated/prisma/client";
-import { getPrisma } from "@/server/db/client";
+import { getRuntimePrisma } from "@/server/db/runtime-client";
 
 export type TransactionClient = Prisma.TransactionClient;
 
 export async function withTransaction<T>(
   fn: (tx: TransactionClient) => Promise<T>,
-  client: PrismaClient = getPrisma(),
+  client: PrismaClient = getRuntimePrisma(),
 ): Promise<T> {
   return client.$transaction(fn);
 }

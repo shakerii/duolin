@@ -20,7 +20,7 @@ ADR 003 requires a live OpenAI adapter behind the LLM provider interface. Local 
 
 - Domain code still depends on `LLMProvider`, not a vendor SDK.
 - Switching between the compatible gateway and official OpenAI is an env change.
-- Usage-row persistence lands with later generation and evaluation operations.
+- Usage-row persistence for generation landed in Phase 5. Evaluation usage logging lands with Phase 6.
 
 ## Alternatives considered
 

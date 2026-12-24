@@ -106,7 +106,8 @@ Queues (create as needed, do not pre-create empty unused queues without a worker
 
 Rules:
 
-- HTTP handlers enqueue long AI work; they do not block on multi-step generation.
+- HTTP handlers enqueue long AI work; they do not block on multi-step generation. If Redis enqueue fails, generation may run inline as a fallback.
+- The `content-generation` worker calls `processContentGenerationJob`.
 - Jobs are idempotent. Use a stable job id or idempotency key.
 - Workers call the same domain services as HTTP, not a second implementation.
 - Retries must be safe. Persist job status on `ContentGenerationJob` or equivalent.

@@ -1,10 +1,10 @@
-import "server-only";
-
 import { parseJsonPayload } from "./json";
 import type {
   EmbeddingRequest,
+  EmbeddingResult,
   LLMProvider,
   StructuredGenerationRequest,
+  StructuredGenerationResult,
   TextGenerationRequest,
   TextGenerationResult,
 } from "./types";
@@ -66,7 +66,9 @@ export class OpenAILLMProvider implements LLMProvider {
     };
   }
 
-  async generateStructured<T>(request: StructuredGenerationRequest<T>): Promise<T> {
+  async generateStructured<T>(
+    request: StructuredGenerationRequest<T>,
+  ): Promise<StructuredGenerationResult<T>> {
     const model = request.model ?? this.options.defaultModel;
     const system = [request.system, "Respond with a single JSON object and no markdown."]
       .filter(Boolean)
@@ -83,12 +85,19 @@ export class OpenAILLMProvider implements LLMProvider {
       throw new Error(`OpenAI provider returned empty structured output for ${request.schemaName}.`);
     }
 
-    return request.parse(parseJsonPayload(text));
+    return {
+      data: request.parse(parseJsonPayload(text)),
+      provider: this.id,
+      model: body.model ?? model,
+      inputTokens: body.usage?.prompt_tokens,
+      outputTokens: body.usage?.completion_tokens,
+    };
   }
 
-  async generateEmbedding(request: EmbeddingRequest): Promise<number[]> {
+  async generateEmbedding(request: EmbeddingRequest): Promise<EmbeddingResult> {
+    const model = request.model ?? this.options.embeddingModel;
     const body = await this.post<EmbeddingResponse>("/embeddings", {
-      model: request.model ?? this.options.embeddingModel,
+      model,
       input: request.input,
     });
 
@@ -97,7 +106,12 @@ export class OpenAILLMProvider implements LLMProvider {
       throw new Error("OpenAI provider returned an empty embedding.");
     }
 
-    return embedding;
+    return {
+      embedding,
+      provider: this.id,
+      model,
+      inputTokens: undefined,
+    };
   }
 
   private buildMessages(prompt: string, system?: string) {

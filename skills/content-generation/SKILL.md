@@ -45,6 +45,8 @@ Add a type by registering it. Do not grow a single switch component.
 
 MVP learning slice starts with multiple choice, fill-in-the-blank, and short answer.
 
+The registry lives in `src/server/modules/content/card-types.ts`. Live models sometimes return option or blank maps instead of arrays; coerce that drift before Zod parsing. Do not publish a card that still fails the registered schema.
+
 ## Generation inputs
 
 A generation request includes:
@@ -104,7 +106,7 @@ Failed generation must not leave a usable partial card. Persist the job failure.
 ### Semantic
 
 - Embed question, scenario, expected response, objective, and structure
-- Search pgvector among approved cards in the same language/type scope
+- Search pgvector among approved cards in the same language/type/`embeddingModel` scope
 
 ### Learning-pattern
 

@@ -41,3 +41,5 @@ Search the library before generating. Send compact learner context. Log tokens a
 Default tests mock providers. Live calls are opt-in.
 
 The live adapter is OpenAI-compatible. Set `AI_PROVIDER=openai`, `OPENAI_API_KEY`, and `OPENAI_BASE_URL` (default `https://api.openai.com/v1`). If the key is missing, the registry falls back to mock.
+
+Card generation prompts live under `src/server/ai/prompts/card-generation/`. Generated cards are coerced for common JSON drift, Zod-validated, quality-checked, and deduplicated before approval.

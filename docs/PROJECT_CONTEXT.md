@@ -45,15 +45,22 @@ Duolin is a new adaptive language-learning platform. The repository started empt
   - Diagnostic attempts stored as `CardAttempt.kind = DIAGNOSTIC` with append-only evidence
   - Initial `LearnerSkillState` rows after diagnostic completion
   - Settings, Goals, and Skills pages for the profile slice
+- Phase 5 card library and generation:
+  - Card type registry with Zod schemas
+  - Paginated Explore library search by language, type, skill, topic, and difficulty
+  - On-demand generation after library search, small batches of at most 3
+  - Runtime validation, deterministic quality checks, and live AI quality check
+  - Exact hash and pgvector semantic duplicate detection
+  - Prompt versions and AI usage rows for generation operations
+  - Failed generation jobs do not publish the failed card
 
 Not implemented yet:
 
-- Shared card library, generation, validation, and deduplication
 - Practice card execution and full evaluation/teaching
 - Weakness engine and recommendations
 - Exams, interviews, audio, notifications
 - Production deployment
-- AI usage logging on live operations
+- AI usage logging on evaluation and later operations
 
 Do not treat foundation scaffolding, unused tables, or the diagnostic seed bank as a completed learning product. Schema for later phases exists; those features are not built.
 
@@ -66,6 +73,7 @@ Do not treat foundation scaffolding, unused tables, or the diagnostic seed bank 
 - AI behind provider interfaces; OpenAI-compatible live adapter and mock fallback (ADR 003, ADR 012)
 - Shared card library, private progress (ADR 007)
 - Phase 4 diagnostic uses a seeded card bank and deterministic scoring (ADR 013)
+- Phase 5 library search happens before generation; `/explore` is the library UI (ADR 014)
 
 See `AGENTS.md` for folder and dependency rules.
 
@@ -91,6 +99,7 @@ See `docs/database/schema.md`.
 
 - Auth: Better Auth email/password, Prisma adapter, session cookies
 - LLM: OpenAI-compatible adapter at `OPENAI_BASE_URL`; mock provider for tests and missing keys
+- Generation usage: prompt versions and `AIUsage` rows for card generation, quality check, and embeddings
 - TTS/STT: interfaces only
 - Storage: local disk helper
 - Notifications: schema only
@@ -106,6 +115,7 @@ See `docs/database/schema.md`.
 - Users can sign up, sign in, sign out, and complete the onboarding shell
 - Live OpenAI-compatible LLM adapter is wired through the provider registry
 - Learners can set languages, goals, and topics, finish a resumable diagnostic, and see initial skill estimates
+- Learners can browse the approved card library and generate a small validated batch when the library has no match
 
 ## Current blockers
 
@@ -114,8 +124,8 @@ See `docs/database/schema.md`.
 
 ## Next recommended tasks
 
-1. Phase 5: card library and generation
-2. Phase 6: card execution and evaluation
+1. Phase 6: card execution and evaluation
+2. Phase 7: weakness detection and evidence-backed learner intelligence
 
 Follow `docs/ROADMAP.md`. Do not skip to interview, exam, or audio features.
 
@@ -134,6 +144,10 @@ List/query APIs in later phases must paginate and must use transactions for mult
 - Diagnostic evaluation is deterministic v1, not the Phase 6 evaluation pipeline
 - Users who completed the Phase 3 shell can still open the dashboard and finish profile fields later
 - Stored interface language does not yet change UI copy
+- Card generation is queued; `pnpm worker` must be running
+- Explore can browse approved cards, but Learn/practice is still Phase 6
+- Generation currently supports multiple choice, fill in the blank, and short answer
+- Mock generation produces deterministic English placeholder cards
 
 ## Invariants
 

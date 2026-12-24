@@ -27,6 +27,8 @@ Rules:
 - Configure `OPENAI_BASE_URL` for official OpenAI or a compatible gateway. Default: `https://api.openai.com/v1`.
 - API keys stay on the server. Never expose them through tRPC or `NEXT_PUBLIC_*`.
 - `getLLMProvider()` returns mock whenever `NODE_ENV=test`.
+- Structured generation and embeddings return provider, model, and token metadata so `AIUsage` can be recorded.
+- Mock structured generation returns schema-valid placeholder cards for registered generation prompt IDs.
 
 ## Model selection
 
