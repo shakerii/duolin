@@ -1,0 +1,69 @@
+# Duolin
+
+Adaptive AI language-learning platform. Duolin estimates multidimensional skills, detects weaknesses from evidence, and selects or generates practice to improve actual language ability.
+
+This is not a Duolingo clone and not a linear CEFR course.
+
+## Status
+
+Local foundation is runnable. Learning features are not implemented yet. See [docs/PROJECT_CONTEXT.md](docs/PROJECT_CONTEXT.md) and [docs/ROADMAP.md](docs/ROADMAP.md).
+
+## Stack
+
+- Next.js App Router, React, TypeScript
+- tRPC, Prisma, PostgreSQL + pgvector
+- Redis, BullMQ
+- Tailwind CSS, shadcn/ui
+- pnpm
+
+## Local setup
+
+Requirements:
+
+- Node.js 22+
+- pnpm
+- Docker
+
+```bash
+cp .env.example .env
+docker compose up -d
+pnpm install
+pnpm db:migrate
+pnpm dev
+```
+
+Docker Compose publishes Postgres on host port `5433` and Redis on `6380` to avoid colliding with other local services.
+
+Worker (separate terminal):
+
+```bash
+pnpm worker
+```
+
+App: [http://localhost:3000](http://localhost:3000)
+
+## Scripts
+
+| Script | Purpose |
+| --- | --- |
+| `pnpm dev` | Next.js development server |
+| `pnpm worker` | BullMQ worker process |
+| `pnpm build` | Production build |
+| `pnpm lint` | ESLint |
+| `pnpm typecheck` | TypeScript |
+| `pnpm test` | Vitest |
+| `pnpm test:e2e` | Playwright (uses system Google Chrome if Playwright browsers cannot be downloaded) |
+| `pnpm db:migrate` | Apply Prisma migrations |
+| `pnpm db:seed` | Seed reference data |
+
+## Documentation
+
+- [AGENTS.md](AGENTS.md) — agent instructions
+- [docs/ROADMAP.md](docs/ROADMAP.md) — phased plan
+- [docs/PROJECT_CONTEXT.md](docs/PROJECT_CONTEXT.md) — current snapshot
+- [docs/architecture/decisions](docs/architecture/decisions) — ADRs
+- [skills](skills) — implementation skills
+
+## Environment
+
+Copy `.env.example` to `.env`. Never commit secrets. AI keys stay server-side. If no LLM key is set, the mock provider is used.

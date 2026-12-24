@@ -1,0 +1,557 @@
+# Duolin Roadmap
+
+Adaptive AI language-learning platform. This is **not** a quiz app and **not** a Duolingo clone.
+
+Core loop: assess → skill profile → weaknesses → select or generate cards → evaluate → evidence → update skills → schedule reviews.
+
+Status legend:
+
+- `[ ]` Not started
+- `[x]` Completed
+
+Update this file after every completed task. Never mark an unfinished feature as complete.
+
+Cross-session sources of truth: `AGENTS.md`, `skills/*/SKILL.md`, `docs/PROJECT_CONTEXT.md`, `docs/architecture/decisions/`.
+
+---
+
+## Current milestone
+
+**In progress:** Phase 1 — Project foundation and architecture.
+
+**Next:** Phase 2 — Database and domain modeling.
+
+---
+
+## Phase 1: Project foundation and architecture
+
+**Goal:** Runnable local app, documented architecture, provider and job boundaries.
+
+**Depends on:** none
+
+**Acceptance criteria:**
+
+- App boots locally from documented env vars.
+- TypeScript strict mode is on.
+- Docker Compose starts Postgres (pgvector) and Redis.
+- tRPC health endpoint works.
+- Mock AI provider interface exists.
+- Worker process can start independently of Next.js.
+- Knowledge files and ADRs exist.
+
+### Documentation and knowledge
+
+- [x] Create `docs/ROADMAP.md`
+- [x] Create `AGENTS.md`
+- [x] Create all `skills/*/SKILL.md` files
+- [x] Create `docs/PROJECT_CONTEXT.md`
+- [x] Record ADRs 001–009
+- [x] Create supporting docs under `docs/product`, `docs/ai`, `docs/database`, `docs/api`
+- [x] Create root `README.md`
+
+### Application scaffold
+
+- [x] Initialize git repository
+- [x] Scaffold Next.js App Router + TypeScript strict + Tailwind
+- [x] Configure ESLint and path aliases
+- [x] Add shadcn/ui baseline and design tokens
+- [x] Add Docker Compose for Postgres (pgvector) and Redis
+- [x] Add Prisma client and initial schema
+- [x] Add tRPC server, React client, and health procedure
+- [x] Add application shell (landing + dashboard layout)
+- [x] Mark unavailable nav items as not yet available
+- [x] Add `.env.example`
+- [x] Add scripts: `dev`, `worker`, `test`, `typecheck`, `db:*`
+- [x] Add mock `LLMProvider` and provider registry skeleton
+- [x] Add BullMQ queue/worker skeleton
+- [x] Wire Vitest
+- [x] Wire Playwright
+- [x] Verify `pnpm typecheck` and `pnpm lint`
+
+### Security baseline
+
+- [x] Keep secrets in env, never in client bundles
+- [x] Document secret handling in README
+- [ ] Add HTTP security headers later in production phase
+
+---
+
+## Phase 2: Database and domain modeling
+
+**Goal:** Persist the learner intelligence domain with relational integrity.
+
+**Depends on:** Phase 1 Prisma + Postgres
+
+**Acceptance criteria:**
+
+- Migrations apply cleanly on a fresh database.
+- Core entities exist with FKs, indexes, and uniqueness constraints.
+- Seed data covers languages, skill taxonomy, goals, and topics.
+- No production reset in default scripts.
+
+### Schema and migrations
+
+- [x] Enable pgvector
+- [ ] Model User (Better Auth tables)
+- [ ] Model Language, UserLanguage
+- [ ] Model LearningGoal, UserLearningGoal
+- [ ] Model Topic, UserTopicPreference
+- [ ] Model Skill, LearningObjective (hierarchical)
+- [ ] Model Card and join tables (CardSkill, CardTopic, CardGoal)
+- [ ] Model CardAttempt, Evaluation
+- [ ] Model LearnerSkillState, SkillEvidence, SkillStateHistory
+- [ ] Model WeaknessHypothesis and transition history
+- [ ] Model UserCardState, ReviewSchedule
+- [ ] Model Notification, NotificationPreference
+- [ ] Model ContentGenerationJob, PromptVersion, AIUsage
+- [ ] Model InterviewSession, InterviewMessage, InterviewEvaluation
+- [ ] Model AudioAsset
+- [ ] Add composite uniqueness and query indexes
+- [ ] Add initial migration
+- [ ] Seed languages, taxonomy, goals, topics
+- [ ] Document schema in `docs/database/`
+
+### Data integrity
+
+- [ ] Use transactions for multi-step learner-state writes
+- [ ] Paginate all unbounded list queries
+- [ ] Avoid N+1 in card and skill queries
+- [ ] Keep queryable properties relational; JSON only for flexible payloads
+
+---
+
+## Phase 3: Authentication and user onboarding
+
+**Goal:** Secure accounts and first-run setup.
+
+**Depends on:** Phase 1–2
+
+**Acceptance criteria:**
+
+- Users can sign up, sign in, and sign out.
+- Protected routes and procedures derive user ID from the session.
+- Client-provided user IDs are ignored for authorization.
+- New users are routed into onboarding.
+
+### Auth
+
+- [ ] Integrate Better Auth with Prisma
+- [ ] Email/password sign-up and sign-in
+- [ ] Session cookies (httpOnly, secure in production)
+- [ ] Protected tRPC procedures
+- [ ] Middleware for authenticated app routes
+- [ ] Auth UI pages
+- [ ] Tests: unauthorized access is rejected
+
+### Onboarding shell
+
+- [ ] Onboarding route and progress state
+- [ ] Persist onboarding completion on the user record
+- [ ] Redirect incomplete users into onboarding
+- [ ] E2E: sign-up reaches onboarding
+
+---
+
+## Phase 4: Learner profile and initial assessment
+
+**Goal:** Capture languages, goals, topics, and a first skill estimate.
+
+**Depends on:** Phase 3
+
+**Acceptance criteria:**
+
+- Users can set native language, target languages, explanation language, and UI language independently.
+- Users can select multiple data-driven goals and prioritize topics.
+- Adaptive diagnostic covers speaking, writing, reading, listening without assessing every skill.
+- Incomplete diagnostics can be resumed.
+- Initial `LearnerSkillState` rows are created from diagnostic evidence.
+
+### Profile
+
+- [ ] Language preference APIs and UI
+- [ ] Goal selection APIs and UI (extensible catalog)
+- [ ] Topic catalog, custom topics, priority
+- [ ] Preferred explanation language stored separately from native language
+
+### Taxonomy and learner model
+
+- [ ] Hierarchical skill taxonomy APIs
+- [ ] Language-specific objectives where needed
+- [ ] `LearnerSkillState` create/update rules
+- [ ] Status derivation: UNASSESSED, LEARNING, DEVELOPING, STRONG
+
+### Diagnostic
+
+- [ ] Diagnostic session model (explicitly identified in attempt history)
+- [ ] Scenario-based items across the four top-level skills
+- [ ] Adaptive item selection (broad sample, not exhaustive)
+- [ ] Resume incomplete diagnostics
+- [ ] Evaluate diagnostic answers into evidence
+- [ ] Build initial skill profile
+- [ ] Tests: incomplete diagnostic resume; evidence stored separately from later practice
+
+---
+
+## Phase 5: Content management and AI card generation
+
+**Goal:** Shared card library with validated, reusable content.
+
+**Depends on:** Phase 2 schema, Phase 1 AI skeleton
+
+**Acceptance criteria:**
+
+- Cards are shared unless explicitly private.
+- Card types are registered with Zod schemas.
+- Generated cards are validated before approval.
+- Failed generation does not leave usable partial cards.
+- Exact and semantic duplicate checks run before publish.
+
+### Card system
+
+- [ ] Card type registry
+- [ ] Card metadata and versioning
+- [ ] Difficulty 0–10 as a card property
+- [ ] Content statuses: DRAFT, VALIDATING, APPROVED, REJECTED, ARCHIVED
+- [ ] Library search by language, type, skill, topic, difficulty
+
+### Generation
+
+- [ ] Prompt templates under `src/server/ai/prompts/`
+- [ ] Compact generation context (no full learner history)
+- [ ] On-demand generation: search library first
+- [ ] Small-batch generation when the library lacks candidates
+- [ ] Runtime Zod validation of generated cards
+- [ ] Deterministic quality checks
+- [ ] Optional AI quality-check step
+- [ ] Content hash + exact duplicate detection
+- [ ] Embedding + pgvector semantic duplicate detection
+- [ ] Record prompt version, model, tokens, cost, latency
+- [ ] Tests: invalid AI output is rejected; duplicates are not published
+
+---
+
+## Phase 6: Card execution and answer evaluation
+
+**Goal:** Learners can complete cards and receive structured evaluation.
+
+**Depends on:** Phase 4–5
+
+**Acceptance criteria:**
+
+- Multiple-choice, fill-in-the-blank, and short-answer cards work end to end.
+- Evaluation is multi-dimensional, not pass/fail.
+- Attempt score, skill estimate, and review priority remain distinct.
+- Raw answers and evaluations are stored for audit/re-evaluation.
+
+### Execution
+
+- [ ] Card renderer registry (avoid giant conditionals)
+- [ ] Answer input handling per card type
+- [ ] Focused learn UI: question, context, difficulty, skill, topic, hints, submit
+- [ ] Loading, empty, and error states
+
+### Evaluation
+
+- [ ] Structured evaluation contract
+- [ ] Rubric selection by card type, objectives, and goals
+- [ ] Do not score dimensions the activity cannot assess
+- [ ] Deterministic evaluation for closed card types
+- [ ] LLM evaluation for open responses, Zod-validated
+- [ ] Persist evaluator model, prompt version, rubric version
+- [ ] Learner-facing feedback after submit
+- [ ] Tests: evaluation schema; closed-type scoring; mock LLM path
+
+---
+
+## Phase 7: Weakness detection and learner intelligence
+
+**Goal:** Evidence-based learner intelligence, not a single LLM weakness prompt.
+
+**Depends on:** Phase 6 evaluations
+
+**Acceptance criteria:**
+
+- Every evaluated attempt writes structured evidence.
+- Historical evidence is never overwritten.
+- Weakness hypotheses require multiple observations.
+- The UI can explain why a weakness exists and which attempts support it.
+
+### Evidence
+
+- [ ] Evidence fields: skill, type, behavior, polarity, severity, confidence, attempt, context, version
+- [ ] Distinguish recognition vs production
+- [ ] Account for hints and assistance
+
+### Hypotheses and updates
+
+- [ ] `WeaknessHypothesis` statuses and history
+- [ ] Deterministic detector v1
+- [ ] Recency, difficulty, evaluator confidence, repeated patterns
+- [ ] Isolated mistakes do not create confirmed weaknesses
+- [ ] Conflicting evidence reduces confidence
+- [ ] Resolution requires consistent success across contexts
+- [ ] Periodic reassessment of resolved weaknesses
+- [ ] Optional LLM interpretation that cannot mutate state directly
+- [ ] Explainability queries for weaknesses and decisions
+- [ ] Tests: detector fixtures; no overwrite of evidence
+
+---
+
+## Phase 8: Adaptive learning engine
+
+**Goal:** Recommend the next card with an explainable reason.
+
+**Depends on:** Phase 5–7
+
+**Acceptance criteria:**
+
+- `LearningRecommendationService` returns a card, reason, objective, and whether generation is needed.
+- Ranking is deterministic and configurable.
+- Learners can still explore manually.
+- Dashboard shows today’s recommendation without becoming an analytics dump.
+
+### Recommendation
+
+- [ ] Inputs: skill states, weaknesses, goals, topics, due reviews, recent attempts, difficulty, exposure
+- [ ] Priority rules: unresolved weaknesses, exam needs, overdue reviews, diversity
+- [ ] Difficulty matching to current skill estimate
+- [ ] Content diversity and recency filters
+- [ ] Reuse library cards before generating
+- [ ] Persist recommendation reason
+- [ ] Manual explore path remains available
+- [ ] Tests: ranking fixtures; no LLM required to choose a card
+
+### Dashboard
+
+- [ ] Today’s recommendation
+- [ ] Important weaknesses
+- [ ] Improving skills
+- [ ] Due reviews
+- [ ] Recent activity
+- [ ] Goal progress summary
+
+---
+
+## Phase 9: Teaching and concept explanation
+
+**Goal:** Teach the underlying concept after evaluation.
+
+**Depends on:** Phase 6 evaluation (teaching is a separate operation)
+
+**Acceptance criteria:**
+
+- Evaluation and teaching are separate services and prompts.
+- Explanations use the preferred explanation language.
+- Learners can request a simpler or more detailed explanation.
+
+### Teaching service
+
+- [ ] Identify objective and mistake type from evaluation
+- [ ] Select teaching strategy
+- [ ] Generate structured explanation (title, simple explanation, comparison, examples, practice)
+- [ ] Personalize with topic, goal, and prior mistakes
+- [ ] Keep explanations concise
+- [ ] Check understanding with a short practice item
+- [ ] Record whether the concept was understood
+- [ ] Support: simple, detailed, more examples, practice, original-language explanation
+- [ ] Tests: teaching prompt isolation; explanation schema validation
+
+---
+
+## Phase 10: Spaced repetition and notifications
+
+**Goal:** Review scheduling and reminders with idempotent delivery.
+
+**Depends on:** Phase 6 attempts, Phase 1 jobs
+
+**Acceptance criteria:**
+
+- User-card schedules are stored outside card UI components.
+- Intervals respond to recall quality.
+- Reminders respect timezone, quiet hours, and opt-outs.
+- Duplicate notifications are not created.
+
+### Scheduling
+
+- [ ] UserCardState + ReviewSchedule
+- [ ] Outcomes: incorrect, partial, assisted, independent, high confidence
+- [ ] Algorithm version stored on the schedule
+- [ ] Suspension status
+- [ ] Distinguish learning reviews, user reminders, and general notifications
+- [ ] Tests: interval calculations
+
+### Notifications
+
+- [ ] Provider-independent notification service
+- [ ] In-app, email, web push adapters
+- [ ] Preferences, timezone, quiet hours
+- [ ] BullMQ delivery with retries
+- [ ] Idempotency keys and delivery status
+- [ ] Tests: no duplicate delivery for the same reminder
+
+---
+
+## Phase 11: Exam preparation and learning goals
+
+**Goal:** Data-driven goals, including versioned exam configs.
+
+**Depends on:** Phase 4 goals, Phase 8 recommendation
+
+**Acceptance criteria:**
+
+- Multiple concurrent goals can influence selection, evaluation, and feedback.
+- IELTS, TOEFL, and PTE do not share a single scoring assumption.
+- AI scores are labeled unofficial practice scores.
+
+### Goal framework
+
+- [ ] Versioned exam structures and rubrics
+- [ ] Goal-specific skills, objectives, activity types, time constraints
+- [ ] Custom goals and custom rubrics through the same architecture
+- [ ] Combine goals (example: IELTS speaking + software engineering scenario)
+- [ ] Goals dashboard with unofficial estimates
+- [ ] Do not claim official exam scores
+
+---
+
+## Phase 12: AI interview simulator
+
+**Goal:** Dynamic interviewer sessions with a post-session report.
+
+**Depends on:** Phase 6 evaluation, Phase 7 evidence; audio optional until Phase 13
+
+**Acceptance criteria:**
+
+- Turn-based interviews adapt follow-ups to the learner’s answers.
+- Full conversation and evaluation history are stored.
+- Reports include strengths, mistakes, corrections, and recommended practice.
+- Interview evidence updates skill state only where relevant.
+- Personality/intelligence traits are never inferred.
+
+### Sessions
+
+- [ ] Interview configuration
+- [ ] Session lifecycle: create, question, respond, follow-up, end, report
+- [ ] Text mode first
+- [ ] Conversation UI without live internal scores
+- [ ] Detailed report after completion
+- [ ] Compare with previous interviews
+- [ ] Tests: session persistence; follow-up uses conversation context
+
+---
+
+## Phase 13: Speaking, listening, TTS, and STT
+
+**Goal:** Reliable turn-based audio, not real-time streaming first.
+
+**Depends on:** Phase 1 storage/providers, Phase 6 cards
+
+**Acceptance criteria:**
+
+- TTS assets are cached by content + voice config.
+- STT stores original audio references and transcript metadata.
+- Pronunciation is not inferred from transcript text alone.
+- Audio access is authorized; deletion policies exist.
+
+### Audio
+
+- [ ] TTS provider + cache keys
+- [ ] STT provider
+- [ ] Object/local storage for audio files
+- [ ] Listening cards with playback
+- [ ] Speaking cards with recording/upload
+- [ ] Pronunciation evaluation via audio-capable analysis
+- [ ] Distinguish transcript confidence from pronunciation confidence
+- [ ] Upload validation and access control
+- [ ] Tests: mocked TTS/STT providers
+
+---
+
+## Phase 14: Analytics and progress dashboard
+
+**Goal:** Learner-visible progress without presenting estimates as objective truth.
+
+**Depends on:** Phase 7–10
+
+**Acceptance criteria:**
+
+- Skills dashboard shows ability, confidence, trend, evidence, mistakes, and recommended practice.
+- History is paginated.
+- Estimates are labeled as estimates.
+
+### Analytics
+
+- [ ] Skills dashboard
+- [ ] Attempt history and evaluation detail
+- [ ] Weakness explainability views
+- [ ] Goal progress views
+- [ ] Activity consistency / streak as secondary signal
+- [ ] Avoid unbounded analytics queries
+
+---
+
+## Phase 15: Optimization, testing, and production readiness
+
+**Goal:** CI-quality tests, observability, and documented deployment.
+
+**Depends on:** earlier phases as they land; start tests alongside features
+
+**Acceptance criteria:**
+
+- Critical journeys have E2E coverage.
+- AI calls are mocked in normal CI.
+- Deployment docs exist.
+- Rate limiting and prompt-injection defenses are in place.
+
+### Testing
+
+- [ ] Unit tests for skill updates, weakness rules, ranking, SRS, cache keys, schemas
+- [ ] Integration tests with mocked providers
+- [ ] AI evaluation fixtures and regression sets
+- [ ] E2E: onboarding → diagnostic → learn → review → interview
+- [ ] Do not require live model calls in CI
+
+### Optimization and reliability
+
+- [ ] Redis cache categories with explicit invalidation
+- [ ] Cache stampede protection and job idempotency
+- [ ] AI observability: provider, model, prompt version, tokens, cost, latency, retries
+- [ ] Rate limiting
+- [ ] Prompt-injection defenses and structured context boundaries
+- [ ] User data deletion and retention
+- [ ] Logging without unnecessary sensitive content
+
+### Deployment
+
+- [ ] Production README and env matrix
+- [ ] Migration deploy instructions
+- [ ] Worker process deployment
+- [ ] Health checks
+- [ ] Backup and restore notes
+- [ ] Never auto-reset production data
+
+---
+
+## MVP mapping
+
+| MVP | Roadmap phases |
+| --- | --- |
+| MVP 1 Foundation | Phase 1 |
+| MVP 2 Learner intelligence | Phases 2–4, 7 (initial) |
+| MVP 3 Learning experience | Phases 5–6, 9 |
+| MVP 4 Adaptive engine | Phases 7–8, 10, dashboard |
+| MVP 5 Advanced | Phases 11–15 |
+
+Implement incrementally. Every phase must leave the application in a working state.
+
+---
+
+## Implementation rules
+
+1. Work incrementally; do not generate the entire application at once.
+2. Prefer a working vertical slice.
+3. Keep business logic out of React components and prompts out of tRPC routers.
+4. Validate every AI structured output.
+5. Never let AI output mutate learner state without explicit business rules.
+6. Update this roadmap, relevant skills, and `docs/PROJECT_CONTEXT.md` after significant work.
+7. Record architectural decisions in `docs/architecture/decisions/`.
