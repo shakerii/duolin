@@ -6,7 +6,7 @@ This is not a Duolingo clone and not a linear CEFR course.
 
 ## Status
 
-Local foundation is runnable. Learning features are not implemented yet. See [docs/PROJECT_CONTEXT.md](docs/PROJECT_CONTEXT.md) and [docs/ROADMAP.md](docs/ROADMAP.md).
+Local foundation and domain schema are in place. Learning features are not implemented yet. See [docs/PROJECT_CONTEXT.md](docs/PROJECT_CONTEXT.md) and [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Stack
 
@@ -29,6 +29,7 @@ cp .env.example .env
 docker compose up -d
 pnpm install
 pnpm db:migrate
+pnpm db:seed
 pnpm dev
 ```
 

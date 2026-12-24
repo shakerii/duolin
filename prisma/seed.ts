@@ -1,8 +1,19 @@
 import "dotenv/config";
 
+import { createPrismaClient } from "../src/server/db/create-prisma-client";
+import { seedReferenceData } from "../src/server/modules/catalog/seed-reference-data";
+
 async function main() {
-  // Reference data (languages, taxonomy, goals, topics) is seeded in Phase 2.
-  console.log("Seed stub: no reference data yet.");
+  const prisma = createPrismaClient();
+
+  try {
+    const counts = await seedReferenceData(prisma);
+    console.log(
+      `Seeded reference data: ${counts.languages} languages, ${counts.skills} skills, ${counts.objectives} objectives, ${counts.goals} goals, ${counts.topics} topics.`,
+    );
+  } finally {
+    await prisma.$disconnect();
+  }
 }
 
 main().catch((error: unknown) => {

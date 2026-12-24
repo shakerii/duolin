@@ -102,6 +102,11 @@ These remain true unless an ADR changes them:
 - unofficial exam scores only
 - provider-agnostic AI
 
+## Schema notes
+
+- Reference catalogs live in `src/server/modules/catalog/` and are seeded with `pnpm db:seed`.
+- Domain schema details: `docs/database/schema.md`.
+
 ## Checklist
 
 - [ ] Context files read

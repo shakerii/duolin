@@ -17,9 +17,9 @@ Cross-session sources of truth: `AGENTS.md`, `skills/*/SKILL.md`, `docs/PROJECT_
 
 ## Current milestone
 
-**In progress:** Phase 1 — Project foundation and architecture.
+**Completed:** Phase 2 — Database and domain modeling.
 
-**Next:** Phase 2 — Database and domain modeling.
+**Next:** Phase 3 — Authentication and user onboarding.
 
 ---
 
@@ -92,31 +92,33 @@ Cross-session sources of truth: `AGENTS.md`, `skills/*/SKILL.md`, `docs/PROJECT_
 ### Schema and migrations
 
 - [x] Enable pgvector
-- [ ] Model User (Better Auth tables)
-- [ ] Model Language, UserLanguage
-- [ ] Model LearningGoal, UserLearningGoal
-- [ ] Model Topic, UserTopicPreference
-- [ ] Model Skill, LearningObjective (hierarchical)
-- [ ] Model Card and join tables (CardSkill, CardTopic, CardGoal)
-- [ ] Model CardAttempt, Evaluation
-- [ ] Model LearnerSkillState, SkillEvidence, SkillStateHistory
-- [ ] Model WeaknessHypothesis and transition history
-- [ ] Model UserCardState, ReviewSchedule
-- [ ] Model Notification, NotificationPreference
-- [ ] Model ContentGenerationJob, PromptVersion, AIUsage
-- [ ] Model InterviewSession, InterviewMessage, InterviewEvaluation
-- [ ] Model AudioAsset
-- [ ] Add composite uniqueness and query indexes
-- [ ] Add initial migration
-- [ ] Seed languages, taxonomy, goals, topics
-- [ ] Document schema in `docs/database/`
+- [x] Model User (Better Auth tables)
+- [x] Model Language, UserLanguage
+- [x] Model LearningGoal, UserLearningGoal
+- [x] Model Topic, UserTopicPreference
+- [x] Model Skill, LearningObjective (hierarchical)
+- [x] Model Card and join tables (CardSkill, CardTopic, CardGoal)
+- [x] Model CardAttempt, Evaluation
+- [x] Model LearnerSkillState, SkillEvidence, SkillStateHistory
+- [x] Model WeaknessHypothesis and transition history
+- [x] Model UserCardState, ReviewSchedule
+- [x] Model Notification, NotificationPreference
+- [x] Model ContentGenerationJob, PromptVersion, AIUsage
+- [x] Model InterviewSession, InterviewMessage, InterviewEvaluation
+- [x] Model AudioAsset
+- [x] Add composite uniqueness and query indexes
+- [x] Add initial migration
+- [x] Seed languages, taxonomy, goals, topics
+- [x] Document schema in `docs/database/`
 
 ### Data integrity
 
 - [ ] Use transactions for multi-step learner-state writes
 - [ ] Paginate all unbounded list queries
 - [ ] Avoid N+1 in card and skill queries
-- [ ] Keep queryable properties relational; JSON only for flexible payloads
+- [x] Keep queryable properties relational; JSON only for flexible payloads
+
+Transaction and pagination helpers exist in `src/server/db/`. The remaining integrity items stay open until learner-state write paths and list APIs land.
 
 ---
 

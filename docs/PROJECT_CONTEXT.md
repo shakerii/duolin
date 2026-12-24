@@ -10,35 +10,40 @@ Duolin is a new adaptive language-learning platform. The repository started empt
 
 ## What has been implemented
 
-- Project knowledge system: `AGENTS.md`, `docs/ROADMAP.md`, `skills/*/SKILL.md`, ADRs 001–009
+- Project knowledge system: `AGENTS.md`, `docs/ROADMAP.md`, `skills/*/SKILL.md`, ADRs 001–010
 - Supporting docs under `docs/product`, `docs/ai`, `docs/database`, `docs/api`
 - Runnable foundation:
   - Next.js App Router shell (landing, dashboard, unavailable feature pages)
   - tRPC health endpoint and protected ping that fails closed
-  - Prisma 7 + PostgreSQL auth stub schema and migrations, including pgvector extension
+  - Prisma 7 + PostgreSQL with pgvector
   - Redis + BullMQ worker skeleton
   - Mock LLM provider and provider interfaces
   - Local storage helper
   - Vitest unit tests
   - Playwright specs wired to system Chrome
+- Phase 2 domain persistence:
+  - Full learner-intelligence schema, FKs, indexes, uniqueness, and numeric checks
+  - Idempotent seed for 14 languages, 40 skills, 10 objectives, 14 goals, 15 topics
+  - Pagination and transaction helpers
+  - Catalog and seed tests
 
 Not implemented yet:
 
 - Authentication and onboarding
-- Full learner-intelligence schema and seed taxonomy
 - Diagnostic, cards, evaluation, teaching
 - Weakness engine and recommendations
 - Exams, interviews, audio, notifications
 - Production deployment
 - Live OpenAI adapter
 
-Do not treat foundation scaffolding as a completed learning product.
+Do not treat foundation scaffolding or unused tables as a completed learning product. Schema for later phases exists; those features are not built.
 
 ## Current architecture
 
 - Modular monolith (ADR 001)
 - Next.js App Router + tRPC + Prisma + PostgreSQL/pgvector + Redis/BullMQ
 - Better Auth planned for Phase 3 (ADR 004)
+- Learner preferences live on `LearnerProfile`, not the Better Auth `user` table (ADR 010)
 - AI behind provider interfaces; mock provider for tests and missing keys (ADR 003)
 - Shared card library, private progress (ADR 007)
 
@@ -46,29 +51,28 @@ See `AGENTS.md` for folder and dependency rules.
 
 ## Important database models
 
-Currently migrated:
+Migrated:
 
-- `User`, `Session`, `Account`, `Verification` (Better Auth-compatible stub)
-
-Planned, not migrated yet:
-
-- Preferences: `Language`, `UserLanguage`, `LearningGoal`, `UserLearningGoal`, `Topic`, `UserTopicPreference`
+- Identity: `User`, `Session`, `Account`, `Verification`
+- Preferences: `LearnerProfile`, `Language`, `UserLanguage`, `LearningGoal`, `UserLearningGoal`, `GoalSkill`, `Topic`, `UserTopicPreference`
 - Taxonomy: `Skill`, `LearningObjective`
-- Content: `Card` and join tables
-- Practice: `CardAttempt`, `Evaluation`
-- Intelligence: `LearnerSkillState`, `SkillEvidence`, `WeaknessHypothesis`, `SkillStateHistory`
+- Content: `Card`, `CardSkill`, `CardTopic`, `CardGoal`, `CardObjective`
+- Practice: `DiagnosticSession`, `CardAttempt`, `Evaluation`
+- Intelligence: `LearnerSkillState`, `SkillEvidence`, `SkillStateHistory`, `WeaknessHypothesis`, `WeaknessHypothesisTransition`, `WeaknessHypothesisEvidence`
 - Memory: `UserCardState`, `ReviewSchedule`
-- Ops: notifications, generation jobs, prompt versions, AI usage
-- Interview/audio: sessions, messages, evaluations, audio assets
+- Ops: `Notification`, `NotificationPreference`, `ContentGenerationJob`, `PromptVersion`, `AIUsage`
+- Interview/audio: `InterviewSession`, `InterviewMessage`, `InterviewEvaluation`, `AudioAsset`
 
-Phase 2 adds the remaining domain models and seed data.
+Seeded reference data: languages, skill taxonomy, objectives, goals, topics.
+
+See `docs/database/schema.md`.
 
 ## Current providers and integrations
 
 - LLM: interface + mock provider; OpenAI adapter not implemented yet
 - TTS/STT: interfaces only
 - Storage: local disk helper
-- Notifications: not implemented
+- Notifications: schema only
 - Redis/Postgres: Docker Compose on host ports 5433 and 6380
 
 ## Completed milestones
@@ -77,6 +81,7 @@ Phase 2 adds the remaining domain models and seed data.
 - Architecture decisions recorded
 - Roadmap and agent skills created
 - Runnable local foundation boots; health checks report database, Redis, and mock AI as available
+- Domain schema migrated on a fresh database; reference catalogs seeded idempotently
 
 ## Current blockers
 
@@ -85,11 +90,13 @@ Phase 2 adds the remaining domain models and seed data.
 
 ## Next recommended tasks
 
-1. Phase 2: full domain schema and seed taxonomy
-2. Phase 3: Better Auth and onboarding
-3. Phase 4: learner profile and diagnostic
+1. Phase 3: Better Auth and onboarding
+2. Phase 4: learner profile and diagnostic
+3. Phase 5: card library and generation
 
 Follow `docs/ROADMAP.md`. Do not skip to interview, exam, or audio features.
+
+List/query APIs in later phases must paginate and must use transactions for multi-step learner-state writes.
 
 ## Pending decisions
 

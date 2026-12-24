@@ -1,0 +1,87 @@
+# Domain schema
+
+PostgreSQL is the source of truth. Prisma owns migrations. This document describes the Phase 2 learner-intelligence model.
+
+## Identity
+
+Better Auth tables: `user`, `session`, `account`, `verification`.
+
+`LearnerProfile` is 1:1 with `user` and stores:
+
+- native language
+- explanation language
+- interface language
+- preferred dialect
+- timezone
+- onboarding completion timestamp
+
+Target languages live in `UserLanguage`. Native language is not assumed to equal explanation or UI language.
+
+## Preferences and catalogs
+
+| Model | Role |
+| --- | --- |
+| `Language` | Seeded language catalog |
+| `LearningGoal` / `UserLearningGoal` | Data-driven goals, including custom user goals |
+| `GoalSkill` | Skills a catalog goal emphasizes |
+| `Topic` / `UserTopicPreference` | Catalog and custom topics with per-language priority |
+
+Canonical seed lists live in `src/server/modules/catalog/`. `pnpm db:seed` upserts them and is safe to re-run.
+
+## Taxonomy
+
+`Skill` is hierarchical. `languageId` is null for shared skills.
+
+`LearningObjective` belongs to a skill. `languageCode` is `"*"` for global objectives or an ISO language code for language-specific ones. Unique key: `(skillId, slug, languageCode)`.
+
+## Content and practice
+
+Cards are library content. Queryable fields are relational: language, type, difficulty 0–10, status, visibility, content hash. Type-specific payloads, expected answers, and rubrics are JSON.
+
+Join tables: `CardSkill`, `CardTopic`, `CardGoal`, `CardObjective`.
+
+Exact-duplicate uniqueness: `(languageId, cardType, contentHash)`.
+
+Private cards require `ownerUserId`. Shared cards survive user deletion; ownership is detached.
+
+`DiagnosticSession` identifies resumable diagnostics. `CardAttempt.kind` distinguishes diagnostic, practice, review, and interview attempts.
+
+`Evaluation` is versioned per attempt. Attempt score stays on the attempt; skill estimates live elsewhere.
+
+## Learner intelligence
+
+`LearnerSkillState` is unique per `(userId, languageId, skillId)` and stores ability 0–100, confidence 0–1, status, and trend.
+
+`SkillEvidence` is append-only. Re-evaluation writes new rows and may set `supersededById`. Historical evidence is not overwritten.
+
+`SkillStateHistory` records skill-state transitions.
+
+`WeaknessHypothesis` tracks suspected through resolved states. `objectiveKey` is the objective id or `""` so one hypothesis exists per user/language/skill/objective. Transitions and supporting evidence are stored separately.
+
+## Memory, ops, interview, audio
+
+- `UserCardState` and `ReviewSchedule` keep progress and due reviews off the card record.
+- `Notification` uses a unique idempotency key. Preferences include timezone and quiet hours.
+- `ContentGenerationJob`, `PromptVersion`, and `AIUsage` record generation and provider cost/latency.
+- Interview sessions store messages and versioned unofficial reports.
+- `AudioAsset` stores storage keys, not audio bytes.
+
+## Integrity rules
+
+- Foreign keys on relations
+- Composite uniqueness for user-scoped joins
+- Indexes for skill evidence, due reviews, card library lookup, and notification delivery
+- Check constraints for difficulty, ability, confidence, and private-card ownership
+- User-owned rows cascade with the user; shared cards and taxonomy do not
+- Evidence source FKs set null if a source row is removed, so append-only evidence is not blocked by cleanup
+
+List APIs added in later phases must paginate with `src/server/db/pagination.ts`. Multi-row learner-state writes must use `withTransaction`.
+
+## Commands
+
+```bash
+pnpm db:migrate
+pnpm db:seed
+```
+
+Never reset production data from application scripts.

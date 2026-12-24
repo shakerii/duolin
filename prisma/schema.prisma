@@ -7,6 +7,202 @@ datasource db {
   provider = "postgresql"
 }
 
+// ---------------------------------------------------------------------------
+// Enums
+// ---------------------------------------------------------------------------
+
+enum TextDirection {
+  LTR
+  RTL
+}
+
+enum GoalCategory {
+  EXAM
+  GENERAL
+  PROFESSIONAL
+  ACADEMIC
+  CUSTOM
+}
+
+enum CardType {
+  MULTIPLE_CHOICE
+  FILL_IN_THE_BLANK
+  SHORT_ANSWER
+  SENTENCE_CORRECTION
+  SENTENCE_CONSTRUCTION
+  TRANSLATION
+  READING
+  LISTENING
+  WRITING
+  SPEAKING
+  PRONUNCIATION
+  VOCABULARY
+  SCENARIO_ROLEPLAY
+  CONVERSATION_COMPLETION
+  ERROR_IDENTIFICATION
+}
+
+enum CardStatus {
+  DRAFT
+  VALIDATING
+  APPROVED
+  REJECTED
+  ARCHIVED
+}
+
+enum CardVisibility {
+  SHARED
+  PRIVATE
+}
+
+enum GenerationSource {
+  MANUAL
+  GENERATED
+  IMPORTED
+}
+
+enum AttemptKind {
+  PRACTICE
+  DIAGNOSTIC
+  REVIEW
+  INTERVIEW
+}
+
+enum AttemptStatus {
+  STARTED
+  SUBMITTED
+  EVALUATED
+  ABANDONED
+}
+
+enum EvaluatorKind {
+  DETERMINISTIC
+  LLM
+  HYBRID
+}
+
+enum EvidencePolarity {
+  POSITIVE
+  NEGATIVE
+}
+
+enum EvidenceModality {
+  RECOGNITION
+  PRODUCTION
+  MIXED
+}
+
+enum LearnerSkillStatus {
+  UNASSESSED
+  LEARNING
+  DEVELOPING
+  STRONG
+}
+
+enum SkillTrend {
+  IMPROVING
+  STABLE
+  DECLINING
+  UNKNOWN
+}
+
+enum WeaknessStatus {
+  SUSPECTED
+  CONFIRMED
+  IMPROVING
+  RESOLVED
+  REASSESSMENT_REQUIRED
+}
+
+enum ReviewScheduleStatus {
+  ACTIVE
+  SUSPENDED
+}
+
+enum RecallQuality {
+  INCORRECT
+  PARTIAL
+  ASSISTED
+  INDEPENDENT
+  HIGH_CONFIDENCE
+}
+
+enum NotificationChannel {
+  IN_APP
+  EMAIL
+  WEB_PUSH
+}
+
+enum NotificationKind {
+  LEARNING_REVIEW
+  USER_REMINDER
+  GENERAL
+}
+
+enum NotificationDeliveryStatus {
+  PENDING
+  SCHEDULED
+  SENT
+  FAILED
+  CANCELLED
+  SKIPPED
+}
+
+enum GenerationJobStatus {
+  PENDING
+  RUNNING
+  SUCCEEDED
+  FAILED
+  CANCELLED
+}
+
+enum InterviewType {
+  GENERAL_JOB
+  TECHNICAL
+  SOFTWARE_ENGINEERING
+  BEHAVIORAL
+  HR
+  MANAGEMENT
+  ACADEMIC
+  IELTS_SPEAKING
+  CUSTOM
+}
+
+enum InterviewMode {
+  TEXT
+  AUDIO
+}
+
+enum InterviewStatus {
+  CREATED
+  IN_PROGRESS
+  COMPLETED
+  ABANDONED
+}
+
+enum InterviewMessageRole {
+  INTERVIEWER
+  LEARNER
+  SYSTEM
+}
+
+enum AudioPurpose {
+  TTS_PROMPT
+  LEARNER_RECORDING
+  INTERVIEW
+  OTHER
+}
+
+enum DiagnosticStatus {
+  IN_PROGRESS
+  COMPLETED
+  ABANDONED
+}
+
+// ---------------------------------------------------------------------------
+// Identity (Better Auth). Auth wiring lands in Phase 3.
+// ---------------------------------------------------------------------------
+
 /// Better Auth user table. Auth wiring lands in Phase 3.
 model User {
   id            String    @id
@@ -18,6 +214,28 @@ model User {
   updatedAt     DateTime  @updatedAt
   sessions      Session[]
   accounts      Account[]
+
+  learnerProfile         LearnerProfile?
+  userLanguages          UserLanguage[]
+  userLearningGoals      UserLearningGoal[]
+  userTopicPreferences   UserTopicPreference[]
+  createdGoals           LearningGoal[]          @relation("GoalCreator")
+  createdTopics          Topic[]                 @relation("TopicCreator")
+  ownedCards             Card[]                  @relation("CardOwner")
+  cardAttempts           CardAttempt[]
+  learnerSkillStates     LearnerSkillState[]
+  skillEvidence          SkillEvidence[]
+  skillStateHistory      SkillStateHistory[]
+  weaknessHypotheses     WeaknessHypothesis[]
+  userCardStates         UserCardState[]
+  reviewSchedules        ReviewSchedule[]
+  notifications          Notification[]
+  notificationPreference NotificationPreference?
+  contentGenerationJobs  ContentGenerationJob[]
+  aiUsages               AIUsage[]
+  interviewSessions      InterviewSession[]
+  audioAssets            AudioAsset[]
+  diagnosticSessions     DiagnosticSession[]
 
   @@unique([email])
   @@map("user")
@@ -69,4 +287,774 @@ model Verification {
 
   @@index([identifier])
   @@map("verification")
+}
+
+// ---------------------------------------------------------------------------
+// Preferences
+// ---------------------------------------------------------------------------
+
+/// Independent language preferences. Native, explanation, and UI languages are not assumed equal.
+model LearnerProfile {
+  userId                String    @id
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  nativeLanguageId      String?
+  nativeLanguage        Language? @relation("NativeLanguage", fields: [nativeLanguageId], references: [id], onDelete: SetNull)
+  explanationLanguageId String?
+  explanationLanguage   Language? @relation("ExplanationLanguage", fields: [explanationLanguageId], references: [id], onDelete: SetNull)
+  interfaceLanguageId   String?
+  interfaceLanguage     Language? @relation("InterfaceLanguage", fields: [interfaceLanguageId], references: [id], onDelete: SetNull)
+  preferredDialect      String?
+  timezone              String    @default("UTC")
+  onboardingCompletedAt DateTime?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([nativeLanguageId])
+  @@index([explanationLanguageId])
+  @@index([interfaceLanguageId])
+}
+
+model Language {
+  id         String        @id @default(cuid())
+  code       String        @unique
+  name       String
+  nativeName String
+  direction  TextDirection @default(LTR)
+  isActive   Boolean       @default(true)
+  createdAt  DateTime      @default(now())
+  updatedAt  DateTime      @updatedAt
+
+  nativeProfiles       LearnerProfile[]       @relation("NativeLanguage")
+  explanationProfiles  LearnerProfile[]       @relation("ExplanationLanguage")
+  interfaceProfiles    LearnerProfile[]       @relation("InterfaceLanguage")
+  userLanguages        UserLanguage[]
+  userLearningGoals    UserLearningGoal[]
+  userTopicPreferences UserTopicPreference[]
+  skills               Skill[]
+  learningObjectives   LearningObjective[]
+  cards                Card[]
+  cardAttempts         CardAttempt[]
+  learnerSkillStates   LearnerSkillState[]
+  skillEvidence        SkillEvidence[]
+  weaknessHypotheses   WeaknessHypothesis[]
+  diagnosticSessions   DiagnosticSession[]
+  interviewSessions    InterviewSession[]
+  audioAssets          AudioAsset[]
+  generationJobs       ContentGenerationJob[]
+
+  @@index([isActive])
+}
+
+/// Target languages a learner is studying. Distinct from native/explanation/UI languages.
+model UserLanguage {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  languageId String
+  language   Language @relation(fields: [languageId], references: [id], onDelete: Restrict)
+  dialect    String?
+  isPrimary  Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@unique([userId, languageId])
+  @@index([languageId])
+}
+
+model LearningGoal {
+  id                  String       @id @default(cuid())
+  slug                String       @unique
+  name                String
+  description         String
+  category            GoalCategory
+  assessmentFramework String?
+  isCustom            Boolean      @default(false)
+  createdByUserId     String?
+  createdBy           User?        @relation("GoalCreator", fields: [createdByUserId], references: [id], onDelete: SetNull)
+  createdAt           DateTime     @default(now())
+  updatedAt           DateTime     @updatedAt
+
+  userGoals  UserLearningGoal[]
+  cardGoals  CardGoal[]
+  goalSkills GoalSkill[]
+
+  @@index([category])
+  @@index([createdByUserId])
+}
+
+model UserLearningGoal {
+  id         String       @id @default(cuid())
+  userId     String
+  user       User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  goalId     String
+  goal       LearningGoal @relation(fields: [goalId], references: [id], onDelete: Cascade)
+  languageId String
+  language   Language     @relation(fields: [languageId], references: [id], onDelete: Restrict)
+  priority   Int          @default(0)
+  targetDate DateTime?
+  notes      String?
+  createdAt  DateTime     @default(now())
+  updatedAt  DateTime     @updatedAt
+
+  @@unique([userId, goalId, languageId])
+  @@index([goalId])
+  @@index([languageId])
+}
+
+model GoalSkill {
+  goalId  String
+  goal    LearningGoal @relation(fields: [goalId], references: [id], onDelete: Cascade)
+  skillId String
+  skill   Skill        @relation(fields: [skillId], references: [id], onDelete: Restrict)
+  weight  Float        @default(1)
+
+  @@id([goalId, skillId])
+  @@index([skillId])
+}
+
+model Topic {
+  id              String   @id @default(cuid())
+  slug            String   @unique
+  name            String
+  description     String
+  isCustom        Boolean  @default(false)
+  createdByUserId String?
+  createdBy       User?    @relation("TopicCreator", fields: [createdByUserId], references: [id], onDelete: SetNull)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  userPreferences UserTopicPreference[]
+  cardTopics      CardTopic[]
+
+  @@index([createdByUserId])
+}
+
+model UserTopicPreference {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  topicId    String
+  topic      Topic    @relation(fields: [topicId], references: [id], onDelete: Cascade)
+  languageId String
+  language   Language @relation(fields: [languageId], references: [id], onDelete: Restrict)
+  priority   Int      @default(0)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@unique([userId, topicId, languageId])
+  @@index([topicId])
+  @@index([languageId])
+}
+
+// ---------------------------------------------------------------------------
+// Taxonomy
+// ---------------------------------------------------------------------------
+
+/// Hierarchical skill. languageId null means the skill is shared across languages.
+model Skill {
+  id          String    @id @default(cuid())
+  slug        String    @unique
+  name        String
+  description String
+  parentId    String?
+  parent      Skill?    @relation("SkillHierarchy", fields: [parentId], references: [id], onDelete: Restrict)
+  children    Skill[]   @relation("SkillHierarchy")
+  languageId  String?
+  language    Language? @relation(fields: [languageId], references: [id], onDelete: Restrict)
+  sortOrder   Int       @default(0)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  objectives         LearningObjective[]
+  cardSkills         CardSkill[]
+  goalSkills         GoalSkill[]
+  learnerSkillStates LearnerSkillState[]
+  skillEvidence      SkillEvidence[]
+  weaknessHypotheses WeaknessHypothesis[]
+
+  @@index([parentId])
+  @@index([languageId])
+}
+
+/// Language-specific or global learning objective. languageCode "*" means global.
+model LearningObjective {
+  id           String              @id @default(cuid())
+  skillId      String
+  skill        Skill               @relation(fields: [skillId], references: [id], onDelete: Cascade)
+  parentId     String?
+  parent       LearningObjective?  @relation("ObjectiveHierarchy", fields: [parentId], references: [id], onDelete: Restrict)
+  children     LearningObjective[] @relation("ObjectiveHierarchy")
+  languageId   String?
+  language     Language?           @relation(fields: [languageId], references: [id], onDelete: Restrict)
+  languageCode String              @default("*")
+  slug         String
+  title        String
+  description  String
+  sortOrder    Int                 @default(0)
+  createdAt    DateTime            @default(now())
+  updatedAt    DateTime            @updatedAt
+
+  cardObjectives     CardObjective[]
+  skillEvidence      SkillEvidence[]
+  weaknessHypotheses WeaknessHypothesis[]
+  evaluations        Evaluation[]
+
+  @@unique([skillId, slug, languageCode])
+  @@index([parentId])
+  @@index([languageId])
+}
+
+// ---------------------------------------------------------------------------
+// Content library
+// ---------------------------------------------------------------------------
+
+model Card {
+  id               String                 @id @default(cuid())
+  languageId       String
+  language         Language               @relation(fields: [languageId], references: [id], onDelete: Restrict)
+  cardType         CardType
+  difficulty       Int
+  status           CardStatus             @default(DRAFT)
+  visibility       CardVisibility         @default(SHARED)
+  ownerUserId      String?
+  owner            User?                  @relation("CardOwner", fields: [ownerUserId], references: [id], onDelete: SetNull)
+  scenario         String?
+  context          String?
+  register         String?
+  instructions     String
+  content          Json
+  expectedAnswer   Json?
+  rubric           Json?
+  explanation      String?
+  tags             String[]
+  contentVersion   Int                    @default(1)
+  generationSource GenerationSource       @default(MANUAL)
+  contentHash      String
+  embedding        Unsupported("vector")?
+  embeddingModel   String?
+  createdAt        DateTime               @default(now())
+  updatedAt        DateTime               @updatedAt
+
+  cardSkills      CardSkill[]
+  cardTopics      CardTopic[]
+  cardGoals       CardGoal[]
+  cardObjectives  CardObjective[]
+  attempts        CardAttempt[]
+  userStates      UserCardState[]
+  reviewSchedules ReviewSchedule[]
+  generationJobs  ContentGenerationJob[]
+
+  @@unique([languageId, cardType, contentHash])
+  @@index([languageId, cardType, difficulty, status])
+  @@index([status, visibility])
+  @@index([ownerUserId])
+}
+
+model CardSkill {
+  cardId  String
+  card    Card   @relation(fields: [cardId], references: [id], onDelete: Cascade)
+  skillId String
+  skill   Skill  @relation(fields: [skillId], references: [id], onDelete: Restrict)
+  weight  Float  @default(1)
+
+  @@id([cardId, skillId])
+  @@index([skillId])
+}
+
+model CardTopic {
+  cardId  String
+  card    Card   @relation(fields: [cardId], references: [id], onDelete: Cascade)
+  topicId String
+  topic   Topic  @relation(fields: [topicId], references: [id], onDelete: Restrict)
+
+  @@id([cardId, topicId])
+  @@index([topicId])
+}
+
+model CardGoal {
+  cardId String
+  card   Card         @relation(fields: [cardId], references: [id], onDelete: Cascade)
+  goalId String
+  goal   LearningGoal @relation(fields: [goalId], references: [id], onDelete: Restrict)
+
+  @@id([cardId, goalId])
+  @@index([goalId])
+}
+
+model CardObjective {
+  cardId      String
+  card        Card              @relation(fields: [cardId], references: [id], onDelete: Cascade)
+  objectiveId String
+  objective   LearningObjective @relation(fields: [objectiveId], references: [id], onDelete: Restrict)
+
+  @@id([cardId, objectiveId])
+  @@index([objectiveId])
+}
+
+// ---------------------------------------------------------------------------
+// Practice
+// ---------------------------------------------------------------------------
+
+model DiagnosticSession {
+  id          String           @id @default(cuid())
+  userId      String
+  user        User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  languageId  String
+  language    Language         @relation(fields: [languageId], references: [id], onDelete: Restrict)
+  status      DiagnosticStatus @default(IN_PROGRESS)
+  startedAt   DateTime         @default(now())
+  completedAt DateTime?
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  attempts CardAttempt[]
+
+  @@index([userId, languageId, status])
+}
+
+/// Append-only after submit. In-progress diagnostic/practice rows may be updated until submitted.
+model CardAttempt {
+  id                  String             @id @default(cuid())
+  userId              String
+  user                User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  cardId              String
+  card                Card               @relation(fields: [cardId], references: [id], onDelete: Restrict)
+  languageId          String
+  language            Language           @relation(fields: [languageId], references: [id], onDelete: Restrict)
+  diagnosticSessionId String?
+  diagnosticSession   DiagnosticSession? @relation(fields: [diagnosticSessionId], references: [id], onDelete: SetNull)
+  kind                AttemptKind        @default(PRACTICE)
+  status              AttemptStatus      @default(STARTED)
+  cardContentVersion  Int
+  rawAnswer           Json?
+  hintUsed            Boolean            @default(false)
+  assistanceLevel     Int                @default(0)
+  attemptScore        Float?
+  startedAt           DateTime           @default(now())
+  submittedAt         DateTime?
+  createdAt           DateTime           @default(now())
+  updatedAt           DateTime           @updatedAt
+
+  evaluations   Evaluation[]
+  skillEvidence SkillEvidence[]
+
+  @@index([userId, createdAt])
+  @@index([cardId])
+  @@index([languageId])
+  @@index([diagnosticSessionId])
+  @@index([userId, kind, status])
+}
+
+model Evaluation {
+  id                       String             @id @default(cuid())
+  attemptId                String
+  attempt                  CardAttempt        @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  version                  Int
+  overallScore             Float
+  dimensionScores          Json
+  dimensionConfidence      Json
+  supportingEvidence       Json
+  detectedErrors           Json
+  suggestedCorrections     Json
+  positiveObservations     Json
+  learnerFeedback          String
+  suggestedNextObjectiveId String?
+  suggestedNextObjective   LearningObjective? @relation(fields: [suggestedNextObjectiveId], references: [id], onDelete: SetNull)
+  evaluatorKind            EvaluatorKind
+  provider                 String?
+  model                    String?
+  promptVersion            String?
+  rubricVersion            String
+  evaluationLogicVersion   String
+  unofficialExamScore      Boolean            @default(false)
+  createdAt                DateTime           @default(now())
+
+  skillEvidence SkillEvidence[]
+
+  @@unique([attemptId, version])
+  @@index([suggestedNextObjectiveId])
+}
+
+// ---------------------------------------------------------------------------
+// Learner intelligence
+// ---------------------------------------------------------------------------
+
+model LearnerSkillState {
+  id               String             @id @default(cuid())
+  userId           String
+  user             User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  languageId       String
+  language         Language           @relation(fields: [languageId], references: [id], onDelete: Restrict)
+  skillId          String
+  skill            Skill              @relation(fields: [skillId], references: [id], onDelete: Restrict)
+  estimatedAbility Float              @default(0)
+  confidence       Float              @default(0)
+  evidenceCount    Int                @default(0)
+  lastAssessedAt   DateTime?
+  lastPracticedAt  DateTime?
+  trend            SkillTrend         @default(UNKNOWN)
+  status           LearnerSkillStatus @default(UNASSESSED)
+  priority         Int                @default(0)
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+
+  history SkillStateHistory[]
+
+  @@unique([userId, languageId, skillId])
+  @@index([userId, languageId, status])
+  @@index([skillId])
+}
+
+/// Append-only. Re-evaluation writes new rows; historical evidence is never overwritten.
+model SkillEvidence {
+  id                  String             @id @default(cuid())
+  userId              String
+  user                User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  languageId          String
+  language            Language           @relation(fields: [languageId], references: [id], onDelete: Restrict)
+  skillId             String
+  skill               Skill              @relation(fields: [skillId], references: [id], onDelete: Restrict)
+  objectiveId         String?
+  objective           LearningObjective? @relation(fields: [objectiveId], references: [id], onDelete: SetNull)
+  attemptId           String?
+  attempt             CardAttempt?       @relation(fields: [attemptId], references: [id], onDelete: SetNull)
+  evaluationId        String?
+  evaluation          Evaluation?        @relation(fields: [evaluationId], references: [id], onDelete: SetNull)
+  interviewSessionId  String?
+  interviewSession    InterviewSession?  @relation(fields: [interviewSessionId], references: [id], onDelete: SetNull)
+  evidenceType        String
+  observedBehavior    String
+  polarity            EvidencePolarity
+  modality            EvidenceModality
+  severity            Float
+  evaluatorConfidence Float
+  hintUsed            Boolean            @default(false)
+  context             Json
+  evaluationVersion   String
+  supersededById      String?            @unique
+  supersededBy        SkillEvidence?     @relation("EvidenceSupersession", fields: [supersededById], references: [id], onDelete: SetNull)
+  supersedes          SkillEvidence?     @relation("EvidenceSupersession")
+  createdAt           DateTime           @default(now())
+
+  weaknessLinks WeaknessHypothesisEvidence[]
+
+  @@index([userId, languageId, skillId, createdAt])
+  @@index([attemptId])
+  @@index([evaluationId])
+  @@index([interviewSessionId])
+  @@index([objectiveId])
+}
+
+model SkillStateHistory {
+  id                  String             @id @default(cuid())
+  learnerSkillStateId String
+  learnerSkillState   LearnerSkillState  @relation(fields: [learnerSkillStateId], references: [id], onDelete: Cascade)
+  userId              String
+  user                User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  previousAbility     Float
+  newAbility          Float
+  previousConfidence  Float
+  newConfidence       Float
+  previousStatus      LearnerSkillStatus
+  newStatus           LearnerSkillStatus
+  reason              String
+  triggerEvidenceId   String?
+  createdAt           DateTime           @default(now())
+
+  @@index([learnerSkillStateId, createdAt])
+  @@index([userId, createdAt])
+}
+
+model WeaknessHypothesis {
+  id              String             @id @default(cuid())
+  userId          String
+  user            User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  languageId      String
+  language        Language           @relation(fields: [languageId], references: [id], onDelete: Restrict)
+  skillId         String
+  skill           Skill              @relation(fields: [skillId], references: [id], onDelete: Restrict)
+  objectiveId     String?
+  objective       LearningObjective? @relation(fields: [objectiveId], references: [id], onDelete: SetNull)
+  objectiveKey    String             @default("")
+  status          WeaknessStatus     @default(SUSPECTED)
+  confidence      Float              @default(0)
+  summary         String
+  positiveCount   Int                @default(0)
+  negativeCount   Int                @default(0)
+  firstObservedAt DateTime           @default(now())
+  lastObservedAt  DateTime           @default(now())
+  resolvedAt      DateTime?
+  createdAt       DateTime           @default(now())
+  updatedAt       DateTime           @updatedAt
+
+  transitions WeaknessHypothesisTransition[]
+  evidence    WeaknessHypothesisEvidence[]
+
+  @@unique([userId, languageId, skillId, objectiveKey])
+  @@index([userId, languageId, status])
+  @@index([skillId])
+}
+
+model WeaknessHypothesisTransition {
+  id           String             @id @default(cuid())
+  hypothesisId String
+  hypothesis   WeaknessHypothesis @relation(fields: [hypothesisId], references: [id], onDelete: Cascade)
+  fromStatus   WeaknessStatus?
+  toStatus     WeaknessStatus
+  reason       String
+  createdAt    DateTime           @default(now())
+
+  @@index([hypothesisId, createdAt])
+}
+
+model WeaknessHypothesisEvidence {
+  hypothesisId String
+  hypothesis   WeaknessHypothesis @relation(fields: [hypothesisId], references: [id], onDelete: Cascade)
+  evidenceId   String
+  evidence     SkillEvidence      @relation(fields: [evidenceId], references: [id], onDelete: Cascade)
+
+  @@id([hypothesisId, evidenceId])
+  @@index([evidenceId])
+}
+
+// ---------------------------------------------------------------------------
+// Memory / spaced repetition
+// ---------------------------------------------------------------------------
+
+model UserCardState {
+  id             String    @id @default(cuid())
+  userId         String
+  user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  cardId         String
+  card           Card      @relation(fields: [cardId], references: [id], onDelete: Restrict)
+  lastReviewedAt DateTime?
+  lastScore      Float?
+  exposureCount  Int       @default(0)
+  suspended      Boolean   @default(false)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@unique([userId, cardId])
+  @@index([cardId])
+}
+
+model ReviewSchedule {
+  id                   String               @id @default(cuid())
+  userId               String
+  user                 User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  cardId               String
+  card                 Card                 @relation(fields: [cardId], references: [id], onDelete: Restrict)
+  nextReviewAt         DateTime
+  lastReviewedAt       DateTime?
+  reviewCount          Int                  @default(0)
+  consecutiveSuccesses Int                  @default(0)
+  intervalDays         Float                @default(0)
+  difficulty           Float                @default(0)
+  lastRecallQuality    RecallQuality?
+  lastHintUsed         Boolean              @default(false)
+  algorithmVersion     String
+  status               ReviewScheduleStatus @default(ACTIVE)
+  createdAt            DateTime             @default(now())
+  updatedAt            DateTime             @updatedAt
+
+  @@unique([userId, cardId])
+  @@index([userId, nextReviewAt])
+  @@index([userId, status, nextReviewAt])
+  @@index([cardId])
+}
+
+// ---------------------------------------------------------------------------
+// Notifications
+// ---------------------------------------------------------------------------
+
+model NotificationPreference {
+  userId               String   @id
+  user                 User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  timezone             String   @default("UTC")
+  inAppEnabled         Boolean  @default(true)
+  emailEnabled         Boolean  @default(false)
+  webPushEnabled       Boolean  @default(false)
+  quietHoursStart      String?
+  quietHoursEnd        String?
+  reviewReminders      Boolean  @default(true)
+  userReminders        Boolean  @default(true)
+  generalNotifications Boolean  @default(true)
+  locale               String?
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+}
+
+model Notification {
+  id             String                     @id @default(cuid())
+  userId         String
+  user           User                       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kind           NotificationKind
+  channel        NotificationChannel
+  subjectType    String
+  subjectId      String
+  title          String
+  body           String
+  scheduledFor   DateTime
+  status         NotificationDeliveryStatus @default(PENDING)
+  idempotencyKey String                     @unique
+  deliveredAt    DateTime?
+  lastError      String?
+  attemptCount   Int                        @default(0)
+  createdAt      DateTime                   @default(now())
+  updatedAt      DateTime                   @updatedAt
+
+  @@index([userId, status, scheduledFor])
+  @@index([status, scheduledFor])
+}
+
+// ---------------------------------------------------------------------------
+// Generation, prompts, AI usage
+// ---------------------------------------------------------------------------
+
+model PromptVersion {
+  id          String   @id @default(cuid())
+  promptId    String
+  version     Int
+  content     String
+  contentHash String
+  createdAt   DateTime @default(now())
+
+  @@unique([promptId, version])
+  @@index([promptId])
+}
+
+model ContentGenerationJob {
+  id                String              @id @default(cuid())
+  requestedByUserId String?
+  requestedBy       User?               @relation(fields: [requestedByUserId], references: [id], onDelete: SetNull)
+  languageId        String
+  language          Language            @relation(fields: [languageId], references: [id], onDelete: Restrict)
+  cardType          CardType
+  status            GenerationJobStatus @default(PENDING)
+  request           Json
+  resultCardId      String?
+  resultCard        Card?               @relation(fields: [resultCardId], references: [id], onDelete: SetNull)
+  error             String?
+  attemptCount      Int                 @default(0)
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+
+  @@index([status, createdAt])
+  @@index([requestedByUserId])
+  @@index([languageId, cardType])
+  @@index([resultCardId])
+}
+
+model AIUsage {
+  id               String   @id @default(cuid())
+  userId           String?
+  user             User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  operation        String
+  provider         String
+  model            String
+  promptId         String?
+  promptVersion    String?
+  inputTokens      Int      @default(0)
+  outputTokens     Int      @default(0)
+  costUsd          Float    @default(0)
+  latencyMs        Int      @default(0)
+  retryCount       Int      @default(0)
+  validationPassed Boolean
+  validationError  String?
+  createdAt        DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([userId, createdAt])
+  @@index([operation, createdAt])
+  @@index([provider, model])
+}
+
+// ---------------------------------------------------------------------------
+// Interview and audio
+// ---------------------------------------------------------------------------
+
+model InterviewSession {
+  id                 String          @id @default(cuid())
+  userId             String
+  user               User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  languageId         String
+  language           Language        @relation(fields: [languageId], references: [id], onDelete: Restrict)
+  type               InterviewType
+  mode               InterviewMode   @default(TEXT)
+  status             InterviewStatus @default(CREATED)
+  jobTitle           String?
+  topic              String?
+  industry           String?
+  difficulty         Int
+  durationMinutes    Int?
+  communicationStyle String?
+  customContext      String?
+  startedAt          DateTime?
+  endedAt            DateTime?
+  createdAt          DateTime        @default(now())
+  updatedAt          DateTime        @updatedAt
+
+  messages      InterviewMessage[]
+  evaluations   InterviewEvaluation[]
+  skillEvidence SkillEvidence[]
+
+  @@index([userId, createdAt])
+  @@index([languageId])
+  @@index([status])
+}
+
+model InterviewMessage {
+  id           String               @id @default(cuid())
+  sessionId    String
+  session      InterviewSession     @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  role         InterviewMessageRole
+  content      String
+  audioAssetId String?
+  audioAsset   AudioAsset?          @relation(fields: [audioAssetId], references: [id], onDelete: SetNull)
+  createdAt    DateTime             @default(now())
+
+  @@index([sessionId, createdAt])
+  @@index([audioAssetId])
+}
+
+model InterviewEvaluation {
+  id                    String           @id @default(cuid())
+  sessionId             String
+  session               InterviewSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  version               Int
+  overallScore          Float
+  skillScores           Json
+  strengths             Json
+  weaknesses            Json
+  mistakes              Json
+  suggestedCorrections  Json
+  sampleAnswers         Json
+  recommendedObjectives Json
+  report                Json
+  rubricVersion         String
+  unofficialScore       Boolean          @default(true)
+  createdAt             DateTime         @default(now())
+
+  @@unique([sessionId, version])
+}
+
+model AudioAsset {
+  id          String       @id @default(cuid())
+  ownerUserId String?
+  owner       User?        @relation(fields: [ownerUserId], references: [id], onDelete: SetNull)
+  languageId  String?
+  language    Language?    @relation(fields: [languageId], references: [id], onDelete: SetNull)
+  purpose     AudioPurpose
+  storageKey  String       @unique
+  mimeType    String
+  durationMs  Int?
+  byteSize    Int?
+  cacheKey    String?
+  createdAt   DateTime     @default(now())
+
+  interviewMessages InterviewMessage[]
+
+  @@index([ownerUserId])
+  @@index([cacheKey])
+  @@index([purpose])
 }

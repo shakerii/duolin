@@ -5,7 +5,7 @@ PostgreSQL is the source of truth. Prisma owns schema and migrations. pgvector s
 ## Design rules
 
 - Relational fields for anything queried or joined
-- JSON only for flexible documents (rubrics, traces)
+- JSON only for flexible documents (card payloads, rubrics, traces)
 - Append-only attempts and evidence
 - Current skill state plus history tables
 - Shared cards, per-user progress
@@ -20,11 +20,16 @@ pnpm db:migrate
 pnpm db:seed
 ```
 
+`pnpm db:seed` upserts languages, skills, objectives, goals, and topics. It does not reset learner data.
+
 Never reset production data from application scripts.
 
-## Phase notes
+## Schema
 
-Phase 1 may ship a minimal schema so the app can boot.
-Phase 2 adds the full learner-intelligence model and seed taxonomy.
+Phase 2 migrates the full learner-intelligence model. See [schema.md](schema.md) and `skills/database/SKILL.md`.
 
-See `skills/database/SKILL.md` for conventions.
+## Helpers
+
+- `src/server/db/create-prisma-client.ts` — Prisma 7 client for the app, seed, and tests
+- `src/server/db/pagination.ts` — default/max page sizes and cursor args
+- `src/server/db/transaction.ts` — `withTransaction` for multi-row writes

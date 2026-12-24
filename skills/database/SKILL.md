@@ -21,14 +21,16 @@ Read this before changing `prisma/schema.prisma`, writing migrations, seeds, or 
 Core aggregates:
 
 - Identity: `User`, Better Auth session/account tables
-- Preferences: `Language`, `UserLanguage`, `LearningGoal`, `UserLearningGoal`, `Topic`, `UserTopicPreference`
-- Taxonomy: `Skill`, `LearningObjective` (parent/child)
-- Content: `Card`, `CardSkill`, `CardTopic`, `CardGoal`
-- Practice: `CardAttempt`, `Evaluation`
-- Intelligence: `LearnerSkillState`, `SkillEvidence`, `WeaknessHypothesis`, `SkillStateHistory`
+- Preferences: `LearnerProfile`, `Language`, `UserLanguage`, `LearningGoal`, `UserLearningGoal`, `GoalSkill`, `Topic`, `UserTopicPreference`
+- Taxonomy: `Skill`, `LearningObjective` (parent/child). Global objectives use `languageCode = "*"` because PostgreSQL unique indexes treat `NULL` as distinct
+- Content: `Card`, `CardSkill`, `CardTopic`, `CardGoal`, `CardObjective`
+- Practice: `DiagnosticSession`, `CardAttempt`, `Evaluation`
+- Intelligence: `LearnerSkillState`, `SkillEvidence`, `WeaknessHypothesis`, `WeaknessHypothesisTransition`, `WeaknessHypothesisEvidence`, `SkillStateHistory`
 - Memory: `UserCardState`, `ReviewSchedule`
 - Ops: `Notification`, `NotificationPreference`, `ContentGenerationJob`, `PromptVersion`, `AIUsage`
 - Interview/audio: `InterviewSession`, `InterviewMessage`, `InterviewEvaluation`, `AudioAsset`
+
+Canonical seed catalogs live in `src/server/modules/catalog/`. Seed with upserts; do not duplicate those lists in UI code.
 
 Principles:
 
@@ -57,7 +59,9 @@ Use composite unique constraints instead of application-only uniqueness.
 - Name migrations after the intent: `add_learner_skill_state`.
 - Enable required extensions (`vector`) in migrations, not by hand on production.
 - Review generated SQL before applying.
+- Prisma does not model `CHECK` constraints. Add range and ownership checks in the migration SQL.
 - Seed separately from migrate. Seeds must be idempotent.
+- Create the Prisma client through `src/server/db/create-prisma-client.ts`. The Next.js singleton in `client.ts` is `server-only`; seed and tests must not import that file.
 
 Commands (once the app exists):
 
@@ -90,7 +94,8 @@ Keep transactions short. Do not call external LLM APIs inside a transaction. Gen
 
 - Foreign keys on all relations.
 - Cascade deletes only for owned child rows (messages of a session). Do not cascade-delete shared cards when a user is deleted; detach ownership and delete private data per retention policy.
-- Paginate lists (`take` + cursor). Default page sizes belong in server code.
+- Paginate lists (`take` + cursor) with `src/server/db/pagination.ts`. Default page size is 20; max is 100.
+- Use `withTransaction` from `src/server/db/transaction.ts` for multi-row learner-state writes.
 - Avoid N+1: include only what the use case needs.
 - Soft-archive content (`ARCHIVED`) instead of hard-deleting approved library cards that have attempts.
 
