@@ -49,6 +49,9 @@ export function TRPCReactProvider(props: Readonly<{ children: React.ReactNode }>
         httpBatchLink({
           url: getUrl(),
           transformer: superjson,
+          fetch(url, options) {
+            return fetch(url, { ...options, credentials: "include" });
+          },
         }),
       ],
     }),

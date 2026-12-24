@@ -106,6 +106,7 @@ These remain true unless an ADR changes them:
 
 - Reference catalogs live in `src/server/modules/catalog/` and are seeded with `pnpm db:seed`.
 - Domain schema details: `docs/database/schema.md`.
+- Auth identity comes from the Better Auth session. Onboarding progress lives on `LearnerProfile`.
 
 ## Checklist
 

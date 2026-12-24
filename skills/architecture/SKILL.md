@@ -32,6 +32,8 @@ Each domain module owns its use cases:
 
 A module may call another module’s public service. It must not import another module’s Prisma queries or internal helpers.
 
+Auth session resolution lives in `src/server/auth.ts` and `src/server/auth/session.ts`. Learner onboarding state lives in `src/server/modules/users/`. Routers must not read cookies themselves.
+
 Forbidden:
 
 - UI → Prisma

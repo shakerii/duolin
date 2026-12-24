@@ -17,9 +17,9 @@ Cross-session sources of truth: `AGENTS.md`, `skills/*/SKILL.md`, `docs/PROJECT_
 
 ## Current milestone
 
-**Completed:** Phase 2 — Database and domain modeling.
+**Completed:** Phase 3 — Authentication and user onboarding.
 
-**Next:** Phase 3 — Authentication and user onboarding.
+**Next:** Phase 4 — Learner profile and initial assessment.
 
 ---
 
@@ -137,20 +137,24 @@ Transaction and pagination helpers exist in `src/server/db/`. The remaining inte
 
 ### Auth
 
-- [ ] Integrate Better Auth with Prisma
-- [ ] Email/password sign-up and sign-in
-- [ ] Session cookies (httpOnly, secure in production)
-- [ ] Protected tRPC procedures
-- [ ] Middleware for authenticated app routes
-- [ ] Auth UI pages
-- [ ] Tests: unauthorized access is rejected
+- [x] Integrate Better Auth with Prisma
+- [x] Email/password sign-up and sign-in
+- [x] Session cookies (httpOnly, secure in production)
+- [x] Protected tRPC procedures
+- [x] Middleware for authenticated app routes
+- [x] Auth UI pages
+- [x] Tests: unauthorized access is rejected
+
+Next.js 16 uses `src/proxy.ts` for optimistic route protection. Layouts and tRPC still validate the session.
 
 ### Onboarding shell
 
-- [ ] Onboarding route and progress state
-- [ ] Persist onboarding completion on the user record
-- [ ] Redirect incomplete users into onboarding
-- [ ] E2E: sign-up reaches onboarding
+- [x] Onboarding route and progress state
+- [x] Persist onboarding completion on the user record
+- [x] Redirect incomplete users into onboarding
+- [x] E2E: sign-up reaches onboarding
+
+Onboarding completion is stored on `LearnerProfile` (`onboardingStep`, `onboardingCompletedAt`), not on the Better Auth `user` table. Language, goal, and diagnostic steps remain Phase 4.
 
 ---
 

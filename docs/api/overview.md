@@ -30,6 +30,18 @@ The application API is tRPC, organized by domain.
 - Map domain errors consistently
 - Keep prompts and business rules out of routers
 
+## Auth and user
+
+Better Auth handles `/api/auth/*` (sign-up, sign-in, sign-out, session).
+
+tRPC:
+
+- `health.status` — public
+- `health.protectedPing` — session required
+- `user.me` — current user from the session; optional client `userId` is ignored
+- `user.onboarding` — onboarding progress for the session user
+- `user.completeOnboarding` — marks the session user's profile complete
+
 ## Foundation
 
-Phase 1 exposes a public health procedure and a protected placeholder that fails closed until auth exists.
+Phase 1 exposes a public health procedure. Phase 3 resolves protected procedures from the Better Auth session.

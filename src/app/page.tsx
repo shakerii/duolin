@@ -9,12 +9,18 @@ export default function HomePage() {
         Duolin builds a multidimensional picture of your language ability, then selects or generates practice from
         evidence, goals, and review timing.
       </p>
-      <div className="mt-8">
+      <div className="mt-8 flex flex-wrap gap-3">
         <Link
-          href="/dashboard"
+          href="/sign-up"
           className="inline-flex h-11 items-center rounded-md bg-accent px-5 text-sm font-medium text-accent-foreground"
         >
-          Open dashboard
+          Create account
+        </Link>
+        <Link
+          href="/sign-in"
+          className="inline-flex h-11 items-center rounded-md border border-border px-5 text-sm font-medium"
+        >
+          Sign in
         </Link>
       </div>
     </main>

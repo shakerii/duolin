@@ -1,5 +1,6 @@
 import { initTRPC, TRPCError } from "@trpc/server";
 import superjson from "superjson";
+import { getAuthSession } from "@/server/auth/session";
 
 export type TRPCContext = {
   headers: Headers;
@@ -7,10 +8,10 @@ export type TRPCContext = {
 };
 
 export async function createTRPCContext(opts: { headers: Headers }): Promise<TRPCContext> {
-  // Phase 3 will resolve the Better Auth session here.
+  const session = await getAuthSession(opts.headers);
   return {
     headers: opts.headers,
-    userId: null,
+    userId: session?.user.id ?? null,
   };
 }
 

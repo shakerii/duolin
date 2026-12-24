@@ -11,7 +11,7 @@ First recover project state from:
 
 Then implement the next unfinished roadmap work incrementally.
 
-Current next task: Phase 3 — Authentication and user onboarding.
+Current next task: Phase 4 — Learner profile and initial assessment.
 Do not skip to cards, interviews, exams, or audio until their dependencies exist.
 
 Work incrementally. Keep the app in a working state.

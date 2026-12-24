@@ -13,7 +13,10 @@ Better Auth tables: `user`, `session`, `account`, `verification`.
 - interface language
 - preferred dialect
 - timezone
+- onboarding step (`onboardingStep`, default 0)
 - onboarding completion timestamp
+
+A profile row is created when a user signs up. Incomplete profiles are redirected to `/onboarding`. Completion writes `onboardingCompletedAt`. Language and goal fields remain empty until Phase 4.
 
 Target languages live in `UserLanguage`. Native language is not assumed to equal explanation or UI language.
 

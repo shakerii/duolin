@@ -7,7 +7,7 @@ const nextConfig: NextConfig = {
   },
   cacheComponents: true,
   partialPrefetching: true,
-  serverExternalPackages: ["bullmq", "ioredis", "pg", "@prisma/adapter-pg"],
+  serverExternalPackages: ["bullmq", "ioredis", "pg", "@prisma/adapter-pg", "better-auth", "@better-auth/prisma-adapter"],
   turbopack: {
     rules: {
       "*.css": {

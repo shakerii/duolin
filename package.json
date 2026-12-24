@@ -20,12 +20,15 @@
     "postinstall": "prisma generate"
   },
   "dependencies": {
+    "@better-auth/prisma-adapter": "^1.7.31",
+    "@hookform/resolvers": "^7.0.26",
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
     "@tanstack/react-query": "^5.108.9",
     "@trpc/client": "^11.37.2",
     "@trpc/server": "^11.37.2",
     "@trpc/tanstack-react-query": "^11.37.2",
+    "better-auth": "^1.7.31",
     "bullmq": "^6.9.1",
     "class-variance-authority": "^0.7.1",
     "client-only": "^0.0.1",
@@ -37,6 +40,7 @@
     "pg": "^8.23.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "react-hook-form": "^7.94.0",
     "server-only": "^0.0.1",
     "superjson": "^2.2.7",
     "tailwind-merge": "^3.7.3",

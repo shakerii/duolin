@@ -6,7 +6,7 @@ This is not a Duolingo clone and not a linear CEFR course.
 
 ## Status
 
-Local foundation and domain schema are in place. Learning features are not implemented yet. See [docs/PROJECT_CONTEXT.md](docs/PROJECT_CONTEXT.md) and [docs/ROADMAP.md](docs/ROADMAP.md).
+Local foundation, domain schema, and email/password authentication are in place. Learning features are not implemented yet. See [docs/PROJECT_CONTEXT.md](docs/PROJECT_CONTEXT.md) and [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Stack
 
@@ -67,4 +67,6 @@ App: [http://localhost:3000](http://localhost:3000)
 
 ## Environment
 
-Copy `.env.example` to `.env`. Never commit secrets. AI keys stay server-side. If no LLM key is set, the mock provider is used.
+Copy `.env.example` to `.env`. Never commit secrets. Set `BETTER_AUTH_SECRET` to a random value of at least 32 characters (`openssl rand -base64 32`). AI keys stay server-side. If no LLM key is set, the mock provider is used.
+
+After signing up, new users complete the onboarding shell before the dashboard is available.

@@ -10,7 +10,7 @@ Duolin is a new adaptive language-learning platform. The repository started empt
 
 ## What has been implemented
 
-- Project knowledge system: `AGENTS.md`, `docs/ROADMAP.md`, `skills/*/SKILL.md`, ADRs 001–010
+- Project knowledge system: `AGENTS.md`, `docs/ROADMAP.md`, `skills/*/SKILL.md`, ADRs 001–011
 - Supporting docs under `docs/product`, `docs/ai`, `docs/database`, `docs/api`
 - Runnable foundation:
   - Next.js App Router shell (landing, dashboard, unavailable feature pages)
@@ -26,24 +26,31 @@ Duolin is a new adaptive language-learning platform. The repository started empt
   - Idempotent seed for 14 languages, 40 skills, 10 objectives, 14 goals, 15 topics
   - Pagination and transaction helpers
   - Catalog and seed tests
+- Phase 3 authentication and onboarding shell:
+  - Better Auth email/password with Prisma adapter and httpOnly session cookies
+  - Sign-up, sign-in, sign-out UI
+  - Session-derived tRPC identity; client user IDs are ignored
+  - Next.js `proxy.ts` plus layout checks for app, auth, and onboarding routes
+  - `LearnerProfile` created on sign-up; incomplete users are redirected to `/onboarding`
+  - Onboarding shell can be completed; language/goal/diagnostic steps are not built yet
 
 Not implemented yet:
 
-- Authentication and onboarding
-- Diagnostic, cards, evaluation, teaching
+- Learner profile preferences, goals, topics, diagnostic
+- Cards, evaluation, teaching
 - Weakness engine and recommendations
 - Exams, interviews, audio, notifications
 - Production deployment
 - Live OpenAI adapter
 
-Do not treat foundation scaffolding or unused tables as a completed learning product. Schema for later phases exists; those features are not built.
+Do not treat foundation scaffolding, unused tables, or the onboarding shell as a completed learning product. Schema for later phases exists; those features are not built.
 
 ## Current architecture
 
 - Modular monolith (ADR 001)
 - Next.js App Router + tRPC + Prisma + PostgreSQL/pgvector + Redis/BullMQ
-- Better Auth planned for Phase 3 (ADR 004)
-- Learner preferences live on `LearnerProfile`, not the Better Auth `user` table (ADR 010)
+- Better Auth sessions (ADR 004, ADR 011)
+- Learner preferences and onboarding completion live on `LearnerProfile`, not the Better Auth `user` table (ADR 010)
 - AI behind provider interfaces; mock provider for tests and missing keys (ADR 003)
 - Shared card library, private progress (ADR 007)
 
@@ -54,7 +61,7 @@ See `AGENTS.md` for folder and dependency rules.
 Migrated:
 
 - Identity: `User`, `Session`, `Account`, `Verification`
-- Preferences: `LearnerProfile`, `Language`, `UserLanguage`, `LearningGoal`, `UserLearningGoal`, `GoalSkill`, `Topic`, `UserTopicPreference`
+- Preferences: `LearnerProfile` (includes `onboardingStep` and `onboardingCompletedAt`), `Language`, `UserLanguage`, `LearningGoal`, `UserLearningGoal`, `GoalSkill`, `Topic`, `UserTopicPreference`
 - Taxonomy: `Skill`, `LearningObjective`
 - Content: `Card`, `CardSkill`, `CardTopic`, `CardGoal`, `CardObjective`
 - Practice: `DiagnosticSession`, `CardAttempt`, `Evaluation`
@@ -69,6 +76,7 @@ See `docs/database/schema.md`.
 
 ## Current providers and integrations
 
+- Auth: Better Auth email/password, Prisma adapter, session cookies
 - LLM: interface + mock provider; OpenAI adapter not implemented yet
 - TTS/STT: interfaces only
 - Storage: local disk helper
@@ -82,6 +90,7 @@ See `docs/database/schema.md`.
 - Roadmap and agent skills created
 - Runnable local foundation boots; health checks report database, Redis, and mock AI as available
 - Domain schema migrated on a fresh database; reference catalogs seeded idempotently
+- Users can sign up, sign in, sign out, and complete the onboarding shell
 
 ## Current blockers
 
@@ -90,9 +99,8 @@ See `docs/database/schema.md`.
 
 ## Next recommended tasks
 
-1. Phase 3: Better Auth and onboarding
-2. Phase 4: learner profile and diagnostic
-3. Phase 5: card library and generation
+1. Phase 4: learner profile and diagnostic
+2. Phase 5: card library and generation
 
 Follow `docs/ROADMAP.md`. Do not skip to interview, exam, or audio features.
 
@@ -111,3 +119,4 @@ List/query APIs in later phases must paginate and must use transactions for mult
 - No official exam-score claims
 - No AI output directly mutating learner state
 - No prompts in routers or React components
+- Authorization uses the session user id only

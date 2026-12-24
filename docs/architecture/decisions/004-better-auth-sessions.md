@@ -13,7 +13,7 @@ Use Better Auth with the Prisma adapter and httpOnly session cookies.
 
 - Email/password for the first release
 - Session user id is the only identity used by protected tRPC procedures
-- Auth is implemented in Phase 3; the foundation only prepares schema and env placeholders
+- Auth is implemented in Phase 3; routing and onboarding details are in ADR 011
 
 ## Consequences
 
