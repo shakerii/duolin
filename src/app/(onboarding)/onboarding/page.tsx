@@ -12,7 +12,7 @@ async function OnboardingContent() {
 
 export default function OnboardingPage() {
   return (
-    <main className="mx-auto flex min-h-screen w-full max-w-3xl flex-col justify-center px-6 py-16">
+    <main className="mx-auto flex min-h-screen w-full max-w-4xl flex-col justify-center px-6 py-16">
       <Suspense fallback={<p className="text-sm text-muted-foreground">Loading onboarding…</p>}>
         <OnboardingContent />
       </Suspense>

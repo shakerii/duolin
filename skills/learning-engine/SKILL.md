@@ -151,6 +151,13 @@ The diagnostic:
 
 Start with a broad estimate. Refine through normal practice.
 
+Phase 4 diagnostic notes:
+
+- Sessions persist `plan`, `currentIndex`, and `itemLimit` so incomplete diagnostics can resume.
+- Attempts use `CardAttempt.kind = DIAGNOSTIC` and a `diagnosticSessionId`.
+- Diagnostic evidence uses `evidenceType = DIAGNOSTIC_ATTEMPT` and updates skill state through `recordEvidenceAndUpdateSkillState`.
+- Until audio exists, listening items show transcripts and speaking items collect written samples. Do not score pronunciation from those responses.
+
 ## Checklist
 
 - [ ] Evidence written before skill-state update

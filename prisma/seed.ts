@@ -9,7 +9,7 @@ async function main() {
   try {
     const counts = await seedReferenceData(prisma);
     console.log(
-      `Seeded reference data: ${counts.languages} languages, ${counts.skills} skills, ${counts.objectives} objectives, ${counts.goals} goals, ${counts.topics} topics.`,
+      `Seeded reference data: ${counts.languages} languages, ${counts.skills} skills, ${counts.objectives} objectives, ${counts.goals} goals, ${counts.topics} topics, ${counts.diagnosticCards} diagnostic cards.`,
     );
   } finally {
     await prisma.$disconnect();

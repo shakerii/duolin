@@ -1,0 +1,4 @@
+-- AlterTable
+ALTER TABLE "DiagnosticSession" ADD COLUMN     "currentIndex" INTEGER NOT NULL DEFAULT 0,
+ADD COLUMN     "itemLimit" INTEGER NOT NULL DEFAULT 8,
+ADD COLUMN     "plan" JSONB NOT NULL DEFAULT '[]';

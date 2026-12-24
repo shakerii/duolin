@@ -1,10 +1,13 @@
 import { TRPCError } from "@trpc/server";
 import { sessionUserIdProbeSchema } from "@/server/modules/users/schemas";
 import {
+  advanceWelcomeStep,
   completeOnboarding,
   getCurrentUser,
+  getLearnerProfileSummary,
   getOnboardingState,
 } from "@/server/modules/users/service";
+import { withDomainErrors } from "../map-error";
 import { createTRPCRouter, protectedProcedure } from "../trpc";
 
 export const userRouter = createTRPCRouter({
@@ -18,6 +21,10 @@ export const userRouter = createTRPCRouter({
     }
     return user;
   }),
+  profile: protectedProcedure.query(async ({ ctx }) => getLearnerProfileSummary(ctx.userId)),
   onboarding: protectedProcedure.query(async ({ ctx }) => getOnboardingState(ctx.userId)),
-  completeOnboarding: protectedProcedure.mutation(async ({ ctx }) => completeOnboarding(ctx.userId)),
+  advanceWelcome: protectedProcedure.mutation(async ({ ctx }) => advanceWelcomeStep(ctx.userId)),
+  completeOnboarding: protectedProcedure.mutation(async ({ ctx }) =>
+    withDomainErrors(() => completeOnboarding(ctx.userId)),
+  ),
 });

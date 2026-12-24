@@ -10,7 +10,7 @@ Duolin is a new adaptive language-learning platform. The repository started empt
 
 ## What has been implemented
 
-- Project knowledge system: `AGENTS.md`, `docs/ROADMAP.md`, `skills/*/SKILL.md`, ADRs 001–012
+- Project knowledge system: `AGENTS.md`, `docs/ROADMAP.md`, `skills/*/SKILL.md`, ADRs 001–013
 - Supporting docs under `docs/product`, `docs/ai`, `docs/database`, `docs/api`
 - Runnable foundation:
   - Next.js App Router shell (landing, dashboard, unavailable feature pages)
@@ -32,22 +32,30 @@ Duolin is a new adaptive language-learning platform. The repository started empt
   - Session-derived tRPC identity; client user IDs are ignored
   - Next.js `proxy.ts` plus layout checks for app, auth, and onboarding routes
   - `LearnerProfile` created on sign-up; incomplete users are redirected to `/onboarding`
-  - Onboarding shell can be completed; language/goal/diagnostic steps are not built yet
 - OpenAI-compatible LLM adapter:
   - Chat Completions, JSON structured output, and embeddings
   - Configurable `OPENAI_BASE_URL` (default `https://api.openai.com/v1`)
   - Mock fallback when the key is missing; tests always use mock
+- Phase 4 learner profile and diagnostic:
+  - Independent native, explanation, interface, and target language preferences
+  - Data-driven goals, custom goals, topic catalog, custom topics, and topic priority
+  - Hierarchical skill taxonomy and language-specific objective APIs
+  - Deterministic skill-state updates and status derivation
+  - Resumable 8-item diagnostic across speaking, writing, reading, and listening
+  - Diagnostic attempts stored as `CardAttempt.kind = DIAGNOSTIC` with append-only evidence
+  - Initial `LearnerSkillState` rows after diagnostic completion
+  - Settings, Goals, and Skills pages for the profile slice
 
 Not implemented yet:
 
-- Learner profile preferences, goals, topics, diagnostic
-- Cards, evaluation, teaching
+- Shared card library, generation, validation, and deduplication
+- Practice card execution and full evaluation/teaching
 - Weakness engine and recommendations
 - Exams, interviews, audio, notifications
 - Production deployment
 - AI usage logging on live operations
 
-Do not treat foundation scaffolding, unused tables, or the onboarding shell as a completed learning product. Schema for later phases exists; those features are not built.
+Do not treat foundation scaffolding, unused tables, or the diagnostic seed bank as a completed learning product. Schema for later phases exists; those features are not built.
 
 ## Current architecture
 
@@ -57,6 +65,7 @@ Do not treat foundation scaffolding, unused tables, or the onboarding shell as a
 - Learner preferences and onboarding completion live on `LearnerProfile`, not the Better Auth `user` table (ADR 010)
 - AI behind provider interfaces; OpenAI-compatible live adapter and mock fallback (ADR 003, ADR 012)
 - Shared card library, private progress (ADR 007)
+- Phase 4 diagnostic uses a seeded card bank and deterministic scoring (ADR 013)
 
 See `AGENTS.md` for folder and dependency rules.
 
@@ -68,13 +77,13 @@ Migrated:
 - Preferences: `LearnerProfile` (includes `onboardingStep` and `onboardingCompletedAt`), `Language`, `UserLanguage`, `LearningGoal`, `UserLearningGoal`, `GoalSkill`, `Topic`, `UserTopicPreference`
 - Taxonomy: `Skill`, `LearningObjective`
 - Content: `Card`, `CardSkill`, `CardTopic`, `CardGoal`, `CardObjective`
-- Practice: `DiagnosticSession`, `CardAttempt`, `Evaluation`
+- Practice: `DiagnosticSession` (`currentIndex`, `itemLimit`, `plan`), `CardAttempt`, `Evaluation`
 - Intelligence: `LearnerSkillState`, `SkillEvidence`, `SkillStateHistory`, `WeaknessHypothesis`, `WeaknessHypothesisTransition`, `WeaknessHypothesisEvidence`
 - Memory: `UserCardState`, `ReviewSchedule`
 - Ops: `Notification`, `NotificationPreference`, `ContentGenerationJob`, `PromptVersion`, `AIUsage`
 - Interview/audio: `InterviewSession`, `InterviewMessage`, `InterviewEvaluation`, `AudioAsset`
 
-Seeded reference data: languages, skill taxonomy, objectives, goals, topics.
+Seeded reference data: languages, skill taxonomy, objectives, goals, topics, and 8 diagnostic cards per catalog language.
 
 See `docs/database/schema.md`.
 
@@ -96,6 +105,7 @@ See `docs/database/schema.md`.
 - Domain schema migrated on a fresh database; reference catalogs seeded idempotently
 - Users can sign up, sign in, sign out, and complete the onboarding shell
 - Live OpenAI-compatible LLM adapter is wired through the provider registry
+- Learners can set languages, goals, and topics, finish a resumable diagnostic, and see initial skill estimates
 
 ## Current blockers
 
@@ -104,8 +114,8 @@ See `docs/database/schema.md`.
 
 ## Next recommended tasks
 
-1. Phase 4: learner profile and diagnostic
-2. Phase 5: card library and generation
+1. Phase 5: card library and generation
+2. Phase 6: card execution and evaluation
 
 Follow `docs/ROADMAP.md`. Do not skip to interview, exam, or audio features.
 
@@ -116,6 +126,14 @@ List/query APIs in later phases must paginate and must use transactions for mult
 - Production hosting target (deferred until Phase 15)
 - First live speech vendor (deferred until Phase 13)
 - OAuth providers beyond email/password (deferred)
+
+## Known limitations
+
+- Listening diagnostic items show transcripts until audio exists
+- Speaking diagnostic items collect written responses; pronunciation is not scored
+- Diagnostic evaluation is deterministic v1, not the Phase 6 evaluation pipeline
+- Users who completed the Phase 3 shell can still open the dashboard and finish profile fields later
+- Stored interface language does not yet change UI copy
 
 ## Invariants
 

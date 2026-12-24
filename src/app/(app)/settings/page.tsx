@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { SignOutButton } from "@/components/auth/sign-out-button";
+import { SettingsPreferences } from "@/components/settings/settings-preferences";
 import { requireOnboardedSession } from "@/server/auth/session";
 import { getCurrentUser } from "@/server/modules/users/service";
 
@@ -11,7 +12,9 @@ async function SettingsContent() {
     <div className="max-w-2xl space-y-8">
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">Settings</h1>
-        <p className="mt-2 text-muted-foreground">Account access is available. Language and notification settings come later.</p>
+        <p className="mt-2 text-muted-foreground">
+          Account access and language preferences. Explanation language stays independent of native language.
+        </p>
       </div>
       <section className="rounded-xl border border-border bg-card p-5 shadow-sm">
         <h2 className="text-sm font-medium">Account</h2>
@@ -27,6 +30,12 @@ async function SettingsContent() {
         </dl>
         <div className="mt-5">
           <SignOutButton />
+        </div>
+      </section>
+      <section className="rounded-xl border border-border bg-card p-5 shadow-sm">
+        <h2 className="text-sm font-medium">Languages</h2>
+        <div className="mt-4">
+          <SettingsPreferences />
         </div>
       </section>
     </div>

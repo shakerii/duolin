@@ -20,7 +20,7 @@ pnpm db:migrate
 pnpm db:seed
 ```
 
-`pnpm db:seed` upserts languages, skills, objectives, goals, and topics. It does not reset learner data.
+`pnpm db:seed` upserts languages, skills, objectives, goals, topics, and the diagnostic card bank. It does not reset learner data.
 
 Never reset production data from application scripts.
 

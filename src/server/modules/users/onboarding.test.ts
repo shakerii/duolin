@@ -11,7 +11,7 @@ describe("deriveOnboardingState", () => {
     ).toEqual({
       status: "not_started",
       step: 0,
-      stepCount: 1,
+      stepCount: 5,
       completed: false,
       completedAt: null,
     });
@@ -28,6 +28,7 @@ describe("deriveOnboardingState", () => {
       status: "completed",
       completed: true,
       completedAt,
+      step: 5,
     });
   });
 });

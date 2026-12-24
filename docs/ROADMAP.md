@@ -17,9 +17,9 @@ Cross-session sources of truth: `AGENTS.md`, `skills/*/SKILL.md`, `docs/PROJECT_
 
 ## Current milestone
 
-**Completed:** Phase 3 — Authentication and user onboarding.
+**Completed:** Phase 4 — Learner profile and initial assessment.
 
-**Next:** Phase 4 — Learner profile and initial assessment.
+**Next:** Phase 5 — Content management and AI card generation.
 
 ---
 
@@ -114,12 +114,12 @@ Cross-session sources of truth: `AGENTS.md`, `skills/*/SKILL.md`, `docs/PROJECT_
 
 ### Data integrity
 
-- [ ] Use transactions for multi-step learner-state writes
-- [ ] Paginate all unbounded list queries
+- [x] Use transactions for multi-step learner-state writes
+- [x] Paginate all unbounded list queries
 - [ ] Avoid N+1 in card and skill queries
 - [x] Keep queryable properties relational; JSON only for flexible payloads
 
-Transaction and pagination helpers exist in `src/server/db/`. The remaining integrity items stay open until learner-state write paths and list APIs land.
+Learner-state writes from the diagnostic use `withTransaction`. User goal, topic, and skill-state lists paginate. Card-library query patterns still land in Phase 5.
 
 ---
 
@@ -175,27 +175,29 @@ Onboarding completion is stored on `LearnerProfile` (`onboardingStep`, `onboardi
 
 ### Profile
 
-- [ ] Language preference APIs and UI
-- [ ] Goal selection APIs and UI (extensible catalog)
-- [ ] Topic catalog, custom topics, priority
-- [ ] Preferred explanation language stored separately from native language
+- [x] Language preference APIs and UI
+- [x] Goal selection APIs and UI (extensible catalog)
+- [x] Topic catalog, custom topics, priority
+- [x] Preferred explanation language stored separately from native language
 
 ### Taxonomy and learner model
 
-- [ ] Hierarchical skill taxonomy APIs
-- [ ] Language-specific objectives where needed
-- [ ] `LearnerSkillState` create/update rules
-- [ ] Status derivation: UNASSESSED, LEARNING, DEVELOPING, STRONG
+- [x] Hierarchical skill taxonomy APIs
+- [x] Language-specific objectives where needed
+- [x] `LearnerSkillState` create/update rules
+- [x] Status derivation: UNASSESSED, LEARNING, DEVELOPING, STRONG
 
 ### Diagnostic
 
-- [ ] Diagnostic session model (explicitly identified in attempt history)
-- [ ] Scenario-based items across the four top-level skills
-- [ ] Adaptive item selection (broad sample, not exhaustive)
-- [ ] Resume incomplete diagnostics
-- [ ] Evaluate diagnostic answers into evidence
-- [ ] Build initial skill profile
-- [ ] Tests: incomplete diagnostic resume; evidence stored separately from later practice
+- [x] Diagnostic session model (explicitly identified in attempt history)
+- [x] Scenario-based items across the four top-level skills
+- [x] Adaptive item selection (broad sample, not exhaustive)
+- [x] Resume incomplete diagnostics
+- [x] Evaluate diagnostic answers into evidence
+- [x] Build initial skill profile
+- [x] Tests: incomplete diagnostic resume; evidence stored separately from later practice
+
+Diagnostic items are a seeded approved bank, not Phase 5 generation. Listening uses transcripts and speaking uses written samples until audio exists (ADR 013).
 
 ---
 

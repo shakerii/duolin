@@ -597,16 +597,20 @@ model CardObjective {
 // ---------------------------------------------------------------------------
 
 model DiagnosticSession {
-  id          String           @id @default(cuid())
-  userId      String
-  user        User             @relation(fields: [userId], references: [id], onDelete: Cascade)
-  languageId  String
-  language    Language         @relation(fields: [languageId], references: [id], onDelete: Restrict)
-  status      DiagnosticStatus @default(IN_PROGRESS)
-  startedAt   DateTime         @default(now())
-  completedAt DateTime?
-  createdAt   DateTime         @default(now())
-  updatedAt   DateTime         @updatedAt
+  id           String           @id @default(cuid())
+  userId       String
+  user         User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  languageId   String
+  language     Language         @relation(fields: [languageId], references: [id], onDelete: Restrict)
+  status       DiagnosticStatus @default(IN_PROGRESS)
+  currentIndex Int              @default(0)
+  itemLimit    Int              @default(8)
+  /// Ordered selected items: [{ cardId, topLevelSkill, difficulty }]. Resume uses currentIndex.
+  plan         Json             @default("[]")
+  startedAt    DateTime         @default(now())
+  completedAt  DateTime?
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
 
   attempts CardAttempt[]
 

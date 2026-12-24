@@ -6,7 +6,7 @@ This is not a Duolingo clone and not a linear CEFR course.
 
 ## Status
 
-Local foundation, domain schema, and email/password authentication are in place. Learning features are not implemented yet. See [docs/PROJECT_CONTEXT.md](docs/PROJECT_CONTEXT.md) and [docs/ROADMAP.md](docs/ROADMAP.md).
+Local foundation, authentication, learner profile setup, and the initial diagnostic are in place. Card practice and later learning-loop features are not implemented yet. See [docs/PROJECT_CONTEXT.md](docs/PROJECT_CONTEXT.md) and [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Stack
 
@@ -69,4 +69,4 @@ App: [http://localhost:3000](http://localhost:3000)
 
 Copy `.env.example` to `.env`. Never commit secrets. Set `BETTER_AUTH_SECRET` to a random value of at least 32 characters (`openssl rand -base64 32`). AI keys stay server-side. Set `AI_PROVIDER=openai` and `OPENAI_API_KEY` to use the OpenAI-compatible adapter at `OPENAI_BASE_URL` (default `https://api.openai.com/v1`). If no LLM key is set, the mock provider is used.
 
-After signing up, new users complete the onboarding shell before the dashboard is available.
+After signing up, new users set languages, goals, and topics, then complete a short diagnostic before the dashboard is available. Run `pnpm db:seed` so the diagnostic card bank exists.

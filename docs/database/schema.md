@@ -16,7 +16,7 @@ Better Auth tables: `user`, `session`, `account`, `verification`.
 - onboarding step (`onboardingStep`, default 0)
 - onboarding completion timestamp
 
-A profile row is created when a user signs up. Incomplete profiles are redirected to `/onboarding`. Completion writes `onboardingCompletedAt`. Language and goal fields remain empty until Phase 4.
+A profile row is created when a user signs up. Incomplete profiles are redirected to `/onboarding`. Completion writes `onboardingCompletedAt` after languages, goals, and the diagnostic.
 
 Target languages live in `UserLanguage`. Native language is not assumed to equal explanation or UI language.
 
@@ -47,7 +47,7 @@ Exact-duplicate uniqueness: `(languageId, cardType, contentHash)`.
 
 Private cards require `ownerUserId`. Shared cards survive user deletion; ownership is detached.
 
-`DiagnosticSession` identifies resumable diagnostics. `CardAttempt.kind` distinguishes diagnostic, practice, review, and interview attempts.
+`DiagnosticSession` identifies resumable diagnostics and stores `currentIndex`, `itemLimit`, and the selected item `plan`. `CardAttempt.kind` distinguishes diagnostic, practice, review, and interview attempts. Diagnostic attempts require `diagnosticSessionId`.
 
 `Evaluation` is versioned per attempt. Attempt score stays on the attempt; skill estimates live elsewhere.
 

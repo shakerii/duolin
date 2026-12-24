@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { DIAGNOSTIC_ITEM_CATALOG } from "./diagnostic-items";
 import { GOAL_CATALOG } from "./goals";
 import { LANGUAGE_CATALOG } from "./languages";
 import { SKILL_CATALOG } from "./skills";
@@ -30,5 +31,15 @@ describe("reference catalogs", () => {
     expect(LANGUAGE_CATALOG.some((language) => language.direction === "RTL")).toBe(true);
     expect(LANGUAGE_CATALOG.some((language) => language.code === "en")).toBe(true);
     expect(TOPIC_CATALOG.some((topic) => topic.slug === "software-engineering")).toBe(true);
+  });
+
+  it("seeds diagnostic items for every catalog language and all four top-level skills", () => {
+    for (const language of LANGUAGE_CATALOG) {
+      const items = DIAGNOSTIC_ITEM_CATALOG.filter((item) => item.languageCode === language.code);
+      expect(items.length).toBeGreaterThanOrEqual(8);
+      expect(new Set(items.map((item) => item.topLevelSkill))).toEqual(
+        new Set(["speaking", "writing", "reading", "listening"]),
+      );
+    }
   });
 });

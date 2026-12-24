@@ -13,7 +13,7 @@ Phase 3 wires Better Auth into the Next.js 16 App Router app. Next.js 16 renamed
 - Use `src/proxy.ts` for optimistic redirects based on session-cookie presence. Layouts and procedures still call `auth.api.getSession`.
 - Persist onboarding progress on `LearnerProfile.onboardingStep` and `LearnerProfile.onboardingCompletedAt`.
 - Create a `LearnerProfile` after user creation, and ensure one exists on first authenticated access.
-- Phase 3 ships an onboarding shell. Language, goal, topic, and diagnostic steps stay in Phase 4.
+- Phase 3 shipped an onboarding shell. Phase 4 extended the same `/onboarding` route with language, goal, topic, and diagnostic steps (ADR 013).
 
 ## Consequences
 

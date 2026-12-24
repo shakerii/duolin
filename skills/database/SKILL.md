@@ -61,6 +61,7 @@ Use composite unique constraints instead of application-only uniqueness.
 - Review generated SQL before applying.
 - Prisma does not model `CHECK` constraints. Add range and ownership checks in the migration SQL.
 - Seed separately from migrate. Seeds must be idempotent.
+- `pnpm db:seed` upserts catalogs and the diagnostic card bank. Diagnostic cards are tagged `diagnostic`.
 - Create the Prisma client through `src/server/db/create-prisma-client.ts`. The Next.js singleton in `client.ts` is `server-only`; seed and tests must not import that file.
 
 Commands (once the app exists):

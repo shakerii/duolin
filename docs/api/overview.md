@@ -40,7 +40,14 @@ tRPC:
 - `health.protectedPing` — session required
 - `user.me` — current user from the session; optional client `userId` is ignored
 - `user.onboarding` — onboarding progress for the session user
-- `user.completeOnboarding` — marks the session user's profile complete
+- `user.completeOnboarding` — marks the session user's profile complete after languages, goals, and diagnostic
+- `user.advanceWelcome` — moves a new user from the welcome step to languages
+- `user.profile` — learner profile summary for the session user
+- `language.list` / `language.preferences` / `language.savePreferences`
+- `goal.catalog` / `goal.mine` / `goal.save` / `goal.createCustom`
+- `topic.catalog` / `topic.mine` / `topic.save` / `topic.createCustom`
+- `skill.taxonomy` / `skill.objectives` / `skill.states`
+- `assessment.status` / `assessment.startOrResume` / `assessment.submit`
 
 ## Foundation
 
