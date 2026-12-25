@@ -110,6 +110,7 @@ These remain true unless an ADR changes them:
 - Phase 4 diagnostic sessions store a resume plan on `DiagnosticSession`. See ADR 013.
 - Phase 5 library search and generation are documented in ADR 014. Approved cards are served from `/explore`.
 - Phase 6 practice execution and evaluation are documented in ADR 015. Learners practice from `/learn`.
+- Phase 7 weakness detection is documented in ADR 016. Learners inspect hypotheses from `/skills`.
 
 ## Checklist
 

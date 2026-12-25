@@ -734,6 +734,9 @@ model SkillEvidence {
   severity            Float
   evaluatorConfidence Float
   hintUsed            Boolean            @default(false)
+  assistanceLevel     Int                @default(0)
+  score               Float              @default(0.5)
+  difficulty          Float              @default(5)
   context             Json
   evaluationVersion   String
   supersededById      String?            @unique
@@ -784,6 +787,10 @@ model WeaknessHypothesis {
   status          WeaknessStatus     @default(SUSPECTED)
   confidence      Float              @default(0)
   summary         String
+  detectorVersion String             @default("weakness-detect.v1")
+  interpretation  Json?
+  interpretationModel String?
+  interpretationPromptVersion String?
   positiveCount   Int                @default(0)
   negativeCount   Int                @default(0)
   firstObservedAt DateTime           @default(now())

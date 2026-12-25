@@ -154,8 +154,16 @@ Start with a broad estimate. Refine through normal practice.
 Phase 6 practice notes:
 
 - Learn resumes an open `PRACTICE` attempt or selects the least-exposed approved practiceable card that has at least one skill. This is a library fallback, not the Phase 8 ranking engine. Cards generated without a skill filter may lack skill links; Explore can still open them by id.
-- After a validated evaluation, write `PRACTICE_ATTEMPT` evidence and update skill state through the existing skills path. Do not create weakness hypotheses or review schedules yet.
+- After a validated evaluation, write `PRACTICE_ATTEMPT` evidence and update skill state through the existing skills path. Then run detector `weakness-detect.v1`. Do not create review schedules yet.
 - Keep attempt score, skill estimate, and review priority distinct on the Learn UI.
+
+Phase 7 weakness notes:
+
+- Evidence is append-only and stores score, difficulty, modality, hints, assistance, and error patterns.
+- Isolated mistakes do not confirm a weakness. Confirmation needs multiple unsuccessful observations.
+- Hinted success is discounted and does not count as independent evidence for resolution.
+- Optional LLM interpretation may add wording. It cannot change hypothesis status, confidence, or skill state.
+- Explain hypotheses on `/skills` and `/skills/weaknesses/[hypothesisId]`.
 
 Phase 4 diagnostic notes:
 

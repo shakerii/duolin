@@ -1,4 +1,5 @@
 import { SkillProfile } from "@/components/skills/skill-profile";
+import { WeaknessList } from "@/components/skills/weakness-list";
 
 export default function SkillsPage() {
   return (
@@ -10,7 +11,19 @@ export default function SkillsPage() {
         </p>
       </div>
       <section className="rounded-xl border border-border bg-card p-5 shadow-sm">
-        <SkillProfile />
+        <h2 className="text-sm font-medium">Skill estimates</h2>
+        <div className="mt-4">
+          <SkillProfile />
+        </div>
+      </section>
+      <section className="rounded-xl border border-border bg-card p-5 shadow-sm">
+        <h2 className="text-sm font-medium">Weaknesses</h2>
+        <p className="mt-2 text-sm text-muted-foreground">
+          Hypotheses come from repeated evidence. Open one to see the attempts that support it.
+        </p>
+        <div className="mt-4">
+          <WeaknessList />
+        </div>
       </section>
     </div>
   );

@@ -17,9 +17,9 @@ Cross-session sources of truth: `AGENTS.md`, `skills/*/SKILL.md`, `docs/PROJECT_
 
 ## Current milestone
 
-**Completed:** Phase 6 — Card execution and answer evaluation.
+**Completed:** Phase 7 — Weakness detection and learner intelligence.
 
-**Next:** Phase 7 — Weakness detection and learner intelligence.
+**Next:** Phase 8 — Adaptive learning engine.
 
 ---
 
@@ -291,22 +291,24 @@ Practice currently covers multiple choice, fill in the blank, and short answer. 
 
 ### Evidence
 
-- [ ] Evidence fields: skill, type, behavior, polarity, severity, confidence, attempt, context, version
-- [ ] Distinguish recognition vs production
-- [ ] Account for hints and assistance
+- [x] Evidence fields: skill, type, behavior, polarity, severity, confidence, attempt, context, version
+- [x] Distinguish recognition vs production
+- [x] Account for hints and assistance
 
 ### Hypotheses and updates
 
-- [ ] `WeaknessHypothesis` statuses and history
-- [ ] Deterministic detector v1
-- [ ] Recency, difficulty, evaluator confidence, repeated patterns
-- [ ] Isolated mistakes do not create confirmed weaknesses
-- [ ] Conflicting evidence reduces confidence
-- [ ] Resolution requires consistent success across contexts
-- [ ] Periodic reassessment of resolved weaknesses
-- [ ] Optional LLM interpretation that cannot mutate state directly
-- [ ] Explainability queries for weaknesses and decisions
-- [ ] Tests: detector fixtures; no overwrite of evidence
+- [x] `WeaknessHypothesis` statuses and history
+- [x] Deterministic detector v1
+- [x] Recency, difficulty, evaluator confidence, repeated patterns
+- [x] Isolated mistakes do not create confirmed weaknesses
+- [x] Conflicting evidence reduces confidence
+- [x] Resolution requires consistent success across contexts
+- [x] Periodic reassessment of resolved weaknesses
+- [x] Optional LLM interpretation that cannot mutate state directly
+- [x] Explainability queries for weaknesses and decisions
+- [x] Tests: detector fixtures; no overwrite of evidence
+
+Evidence now stores score, difficulty, hint use, assistance, modality, and error patterns. Detector `weakness-detect.v1` updates hypotheses after diagnostic and practice evaluations. Learners inspect explanations on `/skills`. Recommendation ranking remains Phase 8. See ADR 016.
 
 ---
 

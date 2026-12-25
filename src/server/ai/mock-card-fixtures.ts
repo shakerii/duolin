@@ -19,6 +19,15 @@ export function buildMockStructuredOutput(schemaName: string, prompt: string): u
     return mockShortAnswerEvaluation(prompt);
   }
 
+  if (schemaName === "weakness.interpret.v1") {
+    return {
+      interpretation:
+        "The detector found repeated unsuccessful observations on this skill. This interpretation does not change the stored status.",
+      learnerFacingReason: "Several recent attempts show the same difficulty, so the weakness remains active.",
+      caution: "This is an interpretation of stored evidence, not a new diagnosis.",
+    };
+  }
+
   if (schemaName === "card-quality-check.v1") {
     return {
       approved: true,

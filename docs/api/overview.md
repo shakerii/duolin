@@ -15,6 +15,7 @@ The application API is tRPC, organized by domain.
 - `attempt`
 - `evaluation`
 - `skill`
+- `weakness`
 - `teaching`
 - `interview`
 - `notification`
@@ -51,6 +52,7 @@ tRPC:
 - `card.types` / `card.search` / `card.get`
 - `card.findOrGenerate` / `card.requestGeneration` / `card.generationJob`
 - `learning.startOrResume` / `learning.hint` / `learning.submit`
+- `weakness.list` / `weakness.get` / `weakness.interpret`
 
 ## Foundation
 

@@ -45,3 +45,5 @@ The live adapter is OpenAI-compatible. Set `AI_PROVIDER=openai`, `OPENAI_API_KEY
 Card generation prompts live under `src/server/ai/prompts/card-generation/`. Generated cards are coerced for common JSON drift, Zod-validated, quality-checked, and deduplicated before approval.
 
 Short-answer practice uses `evaluation.short-answer.v1` under `src/server/ai/prompts/evaluation/`. Evaluation JSON is coerced for common drift, then Zod-validated. The evaluator does not teach a lesson or choose the next card. Closed card types use deterministic scoring.
+
+Optional weakness interpretation uses `weakness.interpret.v1` under `src/server/ai/prompts/weakness/`. The detector remains deterministic. Interpretation is Zod-validated and cannot change hypothesis status, confidence, or skill state.

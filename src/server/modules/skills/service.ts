@@ -120,6 +120,8 @@ export async function recordEvidenceAndUpdateSkillState(
     severity: number;
     evaluatorConfidence: number;
     hintUsed: boolean;
+    assistanceLevel?: number;
+    difficulty?: number;
     score: number;
     context: Prisma.InputJsonValue;
     evaluationVersion: string;
@@ -143,6 +145,9 @@ export async function recordEvidenceAndUpdateSkillState(
       severity: input.severity,
       evaluatorConfidence: input.evaluatorConfidence,
       hintUsed: input.hintUsed,
+      assistanceLevel: input.assistanceLevel ?? (input.hintUsed ? 1 : 0),
+      score: input.score,
+      difficulty: input.difficulty ?? 5,
       context: input.context,
       evaluationVersion: input.evaluationVersion,
     },

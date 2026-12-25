@@ -26,7 +26,7 @@ Do not introduce microservices. If a concern needs isolation, first give it a mo
 
 Each domain module owns its use cases:
 
-- `users`, `languages`, `goals`, `topics`, `skills`
+- `users`, `languages`, `goals`, `topics`, `skills`, `weaknesses`
 - `assessments`, `content`, `learning`, `evaluation`, `teaching`
 - `interviews`, `notifications`, `audio`
 

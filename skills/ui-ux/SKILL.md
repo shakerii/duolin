@@ -85,6 +85,8 @@ Show estimated ability, confidence, trend, evidence, recent mistakes, recommende
 
 Label estimates as estimates.
 
+Current Skills slice: skill estimates plus active weakness hypotheses. Each hypothesis opens an explanation with supporting attempts, conflicting evidence, status history, and optional interpretation.
+
 ### Goals
 
 Show each goal separately. Exam goals show unofficial practice estimates.

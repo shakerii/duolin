@@ -5,9 +5,16 @@ import { DIAGNOSTIC_CARD_TAG } from "@/server/modules/assessments/diagnostic-ite
 import { DomainError } from "@/server/modules/errors";
 import { requirePrimaryTargetLanguage } from "@/server/modules/languages/service";
 import {
+  buildAttemptEvidenceContext,
+  normalizeErrorPattern,
+  observedBehaviorFromEvaluation,
+  polarityFromScore,
+} from "@/server/modules/skills/evidence";
+import {
   ensureUnassessedSkillStates,
   recordEvidenceAndUpdateSkillState,
 } from "@/server/modules/skills/service";
+import { detectWeaknessesAfterAttempt } from "@/server/modules/weaknesses/service";
 import {
   ONBOARDING_COMPLETE_STEP,
 } from "@/server/modules/users/onboarding";
@@ -149,6 +156,8 @@ export async function submitDiagnosticAnswer(userId: string, input: SubmitDiagno
       card: {
         include: {
           cardSkills: { include: { skill: { select: { id: true, slug: true } } } },
+          cardTopics: { include: { topic: { select: { id: true, slug: true } } } },
+          cardObjectives: { include: { objective: { select: { id: true } } } },
         },
       },
     },
@@ -199,33 +208,57 @@ export async function submitDiagnosticAnswer(userId: string, input: SubmitDiagno
       },
     });
 
+    const evidenceContext = buildAttemptEvidenceContext({
+      kind: "DIAGNOSTIC",
+      diagnosticSessionId: session.id,
+      cardId: attempt.cardId,
+      cardType: attempt.card.cardType,
+      hintUsed: false,
+      assistanceLevel: 0,
+      difficulty: attempt.card.difficulty,
+      score: evaluation.overallScore,
+      detectedErrors: evaluation.detectedErrors,
+      errorPatterns: evaluation.detectedErrors.map(normalizeErrorPattern),
+      topicIds: attempt.card.cardTopics.map((row) => row.topic.id),
+      topicSlugs: attempt.card.cardTopics.map((row) => row.topic.slug),
+    });
+
     for (const cardSkill of attempt.card.cardSkills) {
       await recordEvidenceAndUpdateSkillState(tx, {
         userId,
         languageId: session.languageId,
         skillId: cardSkill.skill.id,
+        objectiveId: attempt.card.cardObjectives[0]?.objective.id ?? null,
         attemptId: attempt.id,
         evaluationId: savedEvaluation.id,
         evidenceType: "DIAGNOSTIC_ATTEMPT",
-        observedBehavior: evaluation.learnerFeedback,
-        polarity: evaluation.overallScore >= 0.6 ? "POSITIVE" : "NEGATIVE",
+        observedBehavior: observedBehaviorFromEvaluation({
+          detectedErrors: evaluation.detectedErrors,
+          positiveObservations: evaluation.positiveObservations,
+          learnerFeedback: evaluation.learnerFeedback,
+        }),
+        polarity: polarityFromScore(evaluation.overallScore),
         modality: evaluation.modality,
         severity: Number(Math.abs(evaluation.overallScore - 0.5).toFixed(3)),
         evaluatorConfidence: evaluation.evaluatorConfidence,
         hintUsed: false,
+        assistanceLevel: 0,
+        difficulty: attempt.card.difficulty,
         score: evaluation.overallScore,
-        context: {
-          kind: "DIAGNOSTIC",
-          diagnosticSessionId: session.id,
-          cardId: attempt.cardId,
-          cardType: attempt.card.cardType,
-        },
+        context: evidenceContext,
         evaluationVersion: DIAGNOSTIC_EVALUATION_VERSION,
         assessedAt: submittedAt,
         isDiagnostic: true,
         reason: "Diagnostic evidence updated the skill estimate.",
       });
     }
+
+    await detectWeaknessesAfterAttempt(tx, {
+      userId,
+      languageId: session.languageId,
+      skillIds: attempt.card.cardSkills.map((row) => row.skill.id),
+      now: submittedAt,
+    });
 
     const nextIndex = session.currentIndex + 1;
     await tx.diagnosticSession.update({

@@ -13,7 +13,14 @@ import {
 import { DomainError } from "@/server/modules/errors";
 import { evaluatePracticeAnswer } from "@/server/modules/evaluation/evaluate";
 import { requirePrimaryTargetLanguage } from "@/server/modules/languages/service";
+import {
+  buildAttemptEvidenceContext,
+  normalizeErrorPattern,
+  observedBehaviorFromEvaluation,
+  polarityFromScore,
+} from "@/server/modules/skills/evidence";
 import { recordEvidenceAndUpdateSkillState } from "@/server/modules/skills/service";
+import { detectWeaknessesAfterAttempt } from "@/server/modules/weaknesses/service";
 import { practiceCardInclude, toPublicPracticeContent } from "./present";
 import type { StartPracticeInput, SubmitPracticeAnswerInput } from "./schemas";
 
@@ -227,6 +234,20 @@ async function evaluateSubmittedAttempt(userId: string, attemptId: string, deps:
       },
     });
 
+    const evidenceContext = buildAttemptEvidenceContext({
+      kind: "PRACTICE",
+      cardId: attempt.cardId,
+      cardType: attempt.card.cardType,
+      hintUsed: attempt.hintUsed,
+      assistanceLevel: attempt.assistanceLevel,
+      difficulty: attempt.card.difficulty,
+      score: evaluation.overallScore,
+      detectedErrors: evaluation.detectedErrors,
+      errorPatterns: evaluation.detectedErrors.map(normalizeErrorPattern),
+      topicIds: attempt.card.cardTopics.map((row) => row.topic.id),
+      topicSlugs: attempt.card.cardTopics.map((row) => row.topic.slug),
+    });
+
     for (const cardSkill of attempt.card.cardSkills) {
       await recordEvidenceAndUpdateSkillState(tx, {
         userId,
@@ -236,25 +257,33 @@ async function evaluateSubmittedAttempt(userId: string, attemptId: string, deps:
         attemptId: attempt.id,
         evaluationId: created.id,
         evidenceType: "PRACTICE_ATTEMPT",
-        observedBehavior: evaluation.learnerFeedback,
-        polarity: evaluation.overallScore >= 0.6 ? "POSITIVE" : "NEGATIVE",
+        observedBehavior: observedBehaviorFromEvaluation({
+          detectedErrors: evaluation.detectedErrors,
+          positiveObservations: evaluation.positiveObservations,
+          learnerFeedback: evaluation.learnerFeedback,
+        }),
+        polarity: polarityFromScore(evaluation.overallScore),
         modality: evaluation.modality,
         severity: Number(Math.abs(evaluation.overallScore - 0.5).toFixed(3)),
         evaluatorConfidence: evaluation.evaluatorConfidence,
         hintUsed: attempt.hintUsed,
+        assistanceLevel: attempt.assistanceLevel,
+        difficulty: attempt.card.difficulty,
         score: evaluation.overallScore,
-        context: {
-          kind: "PRACTICE",
-          cardId: attempt.cardId,
-          cardType: attempt.card.cardType,
-          hintUsed: attempt.hintUsed,
-        },
+        context: evidenceContext,
         evaluationVersion: evaluation.evaluationLogicVersion,
         assessedAt: submittedAt,
         isDiagnostic: false,
         reason: "Practice evidence updated the skill estimate.",
       });
     }
+
+    await detectWeaknessesAfterAttempt(tx, {
+      userId,
+      languageId: attempt.languageId,
+      skillIds: attempt.card.cardSkills.map((row) => row.skill.id),
+      now: submittedAt,
+    });
 
     await tx.userCardState.upsert({
       where: { userId_cardId: { userId, cardId: attempt.cardId } },

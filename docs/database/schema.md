@@ -55,11 +55,11 @@ Private cards require `ownerUserId`. Shared cards survive user deletion; ownersh
 
 `LearnerSkillState` is unique per `(userId, languageId, skillId)` and stores ability 0–100, confidence 0–1, status, and trend.
 
-`SkillEvidence` is append-only. Re-evaluation writes new rows and may set `supersededById`. Historical evidence is not overwritten.
+`SkillEvidence` is append-only. Re-evaluation writes new rows and may set `supersededById`. Historical evidence is not overwritten. Each row stores skill, type, observed behavior, polarity, modality, severity, evaluator confidence, hint use, assistance level, score, difficulty, attempt, context, and evaluation version.
 
 `SkillStateHistory` records skill-state transitions.
 
-`WeaknessHypothesis` tracks suspected through resolved states. `objectiveKey` is the objective id or `""` so one hypothesis exists per user/language/skill/objective. Transitions and supporting evidence are stored separately.
+`WeaknessHypothesis` tracks suspected through resolved states. `objectiveKey` is the objective id or `""` so one hypothesis exists per user/language/skill/objective. Transitions and supporting evidence are stored separately. Detector version is stored on the hypothesis. Optional interpretation JSON cannot change status or confidence.
 
 ## Memory, ops, interview, audio
 

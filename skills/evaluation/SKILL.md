@@ -101,6 +101,7 @@ Historical attempts keep the versions that produced them. Changing a prompt must
 - Rubrics are selected from card type, objectives, and goal categories. Unassessable dimensions are omitted.
 - Live models sometimes return 0–100 scores or string evidence. Coerce that drift before validation. Reject output that still fails the contract.
 - Practice evidence uses `evidenceType = PRACTICE_ATTEMPT` and updates skill state through `recordEvidenceAndUpdateSkillState`.
+- Evidence rows also store score, difficulty, assistance level, detected errors, and topic context so the weakness detector can explain later hypotheses.
 - Attempt score stays on `CardAttempt.attemptScore`. It is shown separately from the skill estimate.
 - Teaching and recommendation stay out of the evaluator prompt. Suggested next objective may be stored as evaluation metadata.
 
