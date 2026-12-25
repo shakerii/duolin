@@ -73,6 +73,8 @@ export function LearnSession() {
   const [hint, setHint] = useState<string | null>(null);
   const [evaluation, setEvaluation] = useState<PracticeEvaluation | null>(null);
   const [emptyLanguage, setEmptyLanguage] = useState<string | null>(null);
+  const [emptyReason, setEmptyReason] = useState<string | null>(null);
+  const [recommendationReason, setRecommendationReason] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [started, setStarted] = useState(false);
   const startRequestedFor = useRef<string | null>(null);
@@ -86,10 +88,14 @@ export function LearnSession() {
         if (result.empty || !result.item) {
           setItem(null);
           setEvaluation(null);
+          setRecommendationReason(result.recommendation?.reason ?? null);
+          setEmptyReason(result.recommendation?.reason ?? null);
           setEmptyLanguage(result.language?.name ?? "this language");
           return;
         }
         setEmptyLanguage(null);
+        setEmptyReason(null);
+        setRecommendationReason(result.recommendation?.reason ?? null);
         setItem(result.item);
         setAnswer(emptyAnswerForCard(result.item.card));
         setEvaluation(result.evaluation);
@@ -154,8 +160,8 @@ export function LearnSession() {
     return (
       <div className="space-y-3">
         <p className="text-sm text-muted-foreground">
-          No practice cards are available for {emptyLanguage} yet. Browse Explore to generate a small validated batch,
-          then return here.
+          {emptyReason ??
+            `No practice cards are available for ${emptyLanguage} yet. Browse Explore to generate a small validated batch, then return here.`}
         </p>
         <Link href="/explore" className="text-sm font-medium text-accent underline-offset-4 hover:underline">
           Open Explore
@@ -172,6 +178,10 @@ export function LearnSession() {
 
   return (
     <div className="space-y-5" dir={item.card.language.direction === "RTL" ? "rtl" : "ltr"}>
+      {recommendationReason ? (
+        <p className="rounded-md border border-border bg-muted px-3 py-2 text-sm">{recommendationReason}</p>
+      ) : null}
+
       <div className="flex flex-wrap gap-2">
         <Badge>{item.card.cardType.replaceAll("_", " ").toLowerCase()}</Badge>
         <Badge>Difficulty {item.card.difficulty}</Badge>

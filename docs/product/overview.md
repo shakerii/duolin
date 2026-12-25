@@ -43,4 +43,4 @@ After foundation and schema:
 5. Receive evaluation and a teaching explanation
 6. See skill state change
 
-Card practice with structured evaluation and evidence-backed weakness detection are in place. Teaching explanations and recommendations come next. Interview, audio, and full exam simulations come after that slice works.
+Card practice with structured evaluation, evidence-backed weakness detection, and explainable recommendations are in place. Teaching explanations come next. Interview, audio, and full exam simulations come after that slice works.

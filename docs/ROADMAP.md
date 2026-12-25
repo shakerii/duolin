@@ -17,9 +17,9 @@ Cross-session sources of truth: `AGENTS.md`, `skills/*/SKILL.md`, `docs/PROJECT_
 
 ## Current milestone
 
-**Completed:** Phase 7 — Weakness detection and learner intelligence.
+**Completed:** Phase 8 — Adaptive learning engine.
 
-**Next:** Phase 8 — Adaptive learning engine.
+**Next:** Phase 9 — Teaching and concept explanation.
 
 ---
 
@@ -272,7 +272,7 @@ Generation currently covers multiple choice, fill in the blank, and short answer
 - [x] Learner-facing feedback after submit
 - [x] Tests: evaluation schema; closed-type scoring; mock LLM path
 
-Practice currently covers multiple choice, fill in the blank, and short answer. Learn resumes an open attempt or selects a least-exposed library card. Teaching, recommendation, weakness hypotheses, and review schedules remain later phases. See ADR 015.
+Practice currently covers multiple choice, fill in the blank, and short answer. Learn resumes an open attempt or starts the ranked recommendation unless a specific card was opened from Explore. Teaching remains Phase 9. See ADR 015 and ADR 017.
 
 ---
 
@@ -308,7 +308,7 @@ Practice currently covers multiple choice, fill in the blank, and short answer. 
 - [x] Explainability queries for weaknesses and decisions
 - [x] Tests: detector fixtures; no overwrite of evidence
 
-Evidence now stores score, difficulty, hint use, assistance, modality, and error patterns. Detector `weakness-detect.v1` updates hypotheses after diagnostic and practice evaluations. Learners inspect explanations on `/skills`. Recommendation ranking remains Phase 8. See ADR 016.
+Evidence now stores score, difficulty, hint use, assistance, modality, and error patterns. Detector `weakness-detect.v1` updates hypotheses after diagnostic and practice evaluations. Learners inspect explanations on `/skills`. See ADR 016.
 
 ---
 
@@ -327,23 +327,25 @@ Evidence now stores score, difficulty, hint use, assistance, modality, and error
 
 ### Recommendation
 
-- [ ] Inputs: skill states, weaknesses, goals, topics, due reviews, recent attempts, difficulty, exposure
-- [ ] Priority rules: unresolved weaknesses, exam needs, overdue reviews, diversity
-- [ ] Difficulty matching to current skill estimate
-- [ ] Content diversity and recency filters
-- [ ] Reuse library cards before generating
-- [ ] Persist recommendation reason
-- [ ] Manual explore path remains available
-- [ ] Tests: ranking fixtures; no LLM required to choose a card
+- [x] Inputs: skill states, weaknesses, goals, topics, due reviews, recent attempts, difficulty, exposure
+- [x] Priority rules: unresolved weaknesses, exam needs, overdue reviews, diversity
+- [x] Difficulty matching to current skill estimate
+- [x] Content diversity and recency filters
+- [x] Reuse library cards before generating
+- [x] Persist recommendation reason
+- [x] Manual explore path remains available
+- [x] Tests: ranking fixtures; no LLM required to choose a card
 
 ### Dashboard
 
-- [ ] Today’s recommendation
-- [ ] Important weaknesses
-- [ ] Improving skills
-- [ ] Due reviews
-- [ ] Recent activity
-- [ ] Goal progress summary
+- [x] Today’s recommendation
+- [x] Important weaknesses
+- [x] Improving skills
+- [x] Due reviews
+- [x] Recent activity
+- [x] Goal progress summary
+
+Recommendation `recommend.v1` ranks approved practiceable cards and persists the reason on `LearningRecommendation`. Learn uses the ranked card unless the learner opens a specific Explore card. Due-review inputs are read when schedules exist; interval calculation remains Phase 10. See ADR 017.
 
 ---
 

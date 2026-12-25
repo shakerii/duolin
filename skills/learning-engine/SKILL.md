@@ -153,7 +153,7 @@ Start with a broad estimate. Refine through normal practice.
 
 Phase 6 practice notes:
 
-- Learn resumes an open `PRACTICE` attempt or selects the least-exposed approved practiceable card that has at least one skill. This is a library fallback, not the Phase 8 ranking engine. Cards generated without a skill filter may lack skill links; Explore can still open them by id.
+- Learn resumes an open `PRACTICE` attempt or starts the active `recommend.v1` card unless the learner opened a specific Explore card. Cards generated without a skill filter may lack skill links; Explore can still open them by id.
 - After a validated evaluation, write `PRACTICE_ATTEMPT` evidence and update skill state through the existing skills path. Then run detector `weakness-detect.v1`. Do not create review schedules yet.
 - Keep attempt score, skill estimate, and review priority distinct on the Learn UI.
 
@@ -164,6 +164,15 @@ Phase 7 weakness notes:
 - Hinted success is discounted and does not count as independent evidence for resolution.
 - Optional LLM interpretation may add wording. It cannot change hypothesis status, confidence, or skill state.
 - Explain hypotheses on `/skills` and `/skills/weaknesses/[hypothesisId]`.
+
+Phase 8 recommendation notes:
+
+- `LearningRecommendationService` lives in `src/server/modules/recommendation/`. Ranking `recommend.v1` is deterministic and does not call an LLM.
+- Persist the reason, expected benefit, ranking factors, and version on `LearningRecommendation`.
+- Reuse approved library cards first. Set `needsGeneration` when no candidate covers the target skill.
+- Manual Explore choices persist a `MANUAL` reason. Recommendations never lock a skill or topic.
+- Due `ReviewSchedule` rows influence ranking when they exist. Creating schedules remains Phase 10.
+- Dashboard shows today’s recommendation without becoming an analytics dump.
 
 Phase 4 diagnostic notes:
 

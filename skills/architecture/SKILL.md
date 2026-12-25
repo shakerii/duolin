@@ -27,7 +27,7 @@ Do not introduce microservices. If a concern needs isolation, first give it a mo
 Each domain module owns its use cases:
 
 - `users`, `languages`, `goals`, `topics`, `skills`, `weaknesses`
-- `assessments`, `content`, `learning`, `evaluation`, `teaching`
+- `assessments`, `content`, `learning`, `evaluation`, `teaching`, `recommendation`
 - `interviews`, `notifications`, `audio`
 
 A module may call another module’s public service. It must not import another module’s Prisma queries or internal helpers.

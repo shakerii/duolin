@@ -45,7 +45,10 @@ test("learner can submit a practice card and see evaluation feedback", async ({ 
   await page.getByRole("button", { name: "Create account" }).click();
   await completeOnboarding(page);
 
-  await page.goto("/learn");
+  await page.goto("/dashboard");
+  await expect(page.getByRole("heading", { name: "Dashboard" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Today’s recommendation" })).toBeVisible({ timeout: 15000 });
+  await page.getByRole("link", { name: "Start recommended card" }).click();
   await expect(page.getByRole("heading", { name: "Learn" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Submit answer" })).toBeVisible();
 
@@ -62,5 +65,5 @@ test("learner can submit a practice card and see evaluation feedback", async ({ 
 
   await page.getByRole("button", { name: "Submit answer" }).click();
   await expect(page.getByRole("heading", { name: "Evaluation" })).toBeVisible();
-  await expect(page.getByText(/attempt score/i)).toBeVisible();
+  await expect(page.getByText(/This is performance on this activity, not a skill estimate/i)).toBeVisible();
 });

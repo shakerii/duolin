@@ -61,6 +61,8 @@ Private cards require `ownerUserId`. Shared cards survive user deletion; ownersh
 
 `WeaknessHypothesis` tracks suspected through resolved states. `objectiveKey` is the objective id or `""` so one hypothesis exists per user/language/skill/objective. Transitions and supporting evidence are stored separately. Detector version is stored on the hypothesis. Optional interpretation JSON cannot change status or confidence.
 
+`LearningRecommendation` stores each next-card decision: optional card, target skill/topic/objective, reason, expected benefit, ranking factors, ranking version, generation flag, and local recommended date. Status is `ACTIVE`, `CONSUMED`, or `SUPERSEDED`. Source is `RANKED`, `MANUAL`, or `FALLBACK`.
+
 ## Memory, ops, interview, audio
 
 - `UserCardState` and `ReviewSchedule` keep progress and due reviews off the card record.

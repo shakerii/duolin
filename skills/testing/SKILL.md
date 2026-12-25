@@ -72,7 +72,7 @@ When the UI exists, cover at least:
 8. Evaluation and explanation
 9. Skill-state change
 
-Until Phase 8, Learn uses a library fallback instead of a ranked recommendation. Until Phase 9, evaluation feedback is covered and teaching explanation remains later. The practice E2E path is `e2e/learn.spec.ts`. Weakness detection is covered by detector fixtures and the weaknesses service integration test.
+Until Phase 9, evaluation feedback is covered and teaching explanation remains later. The practice E2E path is `e2e/learn.spec.ts`. Weakness detection is covered by detector fixtures and the weaknesses service integration test. Recommendation ranking is covered by `recommend.v1` fixtures and the recommendation service integration test.
 10. Due review
 11. Interview session
 12. Interview report

@@ -10,7 +10,7 @@ Duolin is a new adaptive language-learning platform. The repository started empt
 
 ## What has been implemented
 
-- Project knowledge system: `AGENTS.md`, `docs/ROADMAP.md`, `skills/*/SKILL.md`, ADRs 001–015
+- Project knowledge system: `AGENTS.md`, `docs/ROADMAP.md`, `skills/*/SKILL.md`, ADRs 001–017
 - Supporting docs under `docs/product`, `docs/ai`, `docs/database`, `docs/api`
 - Runnable foundation:
   - Next.js App Router shell (landing, dashboard, unavailable feature pages)
@@ -68,12 +68,18 @@ Duolin is a new adaptive language-learning platform. The repository started empt
   - Resolution requires independent success across contexts; resolved weaknesses are reassessed later
   - Optional LLM interpretation cannot mutate hypothesis status or skill state
   - Skills UI explains why a weakness exists and which attempts support it
+- Phase 8 adaptive learning engine:
+  - Deterministic `recommend.v1` ranking using skill states, weaknesses, goals, topics, due reviews, recent attempts, difficulty, and exposure
+  - Library cards reused before generation; `needsGeneration` is set when the target skill is uncovered
+  - Recommendation reason, expected benefit, and ranking factors persisted on `LearningRecommendation`
+  - Learn starts the ranked card unless the learner opens a specific Explore card
+  - Dashboard shows today’s recommendation, important weaknesses, improving skills, due reviews, recent activity, and goal progress estimates
 
 Not implemented yet:
 
 - Teaching after evaluation
-- Adaptive recommendations
-- Exams, interviews, audio, notifications
+- Spaced-repetition scheduling and notifications
+- Exams, interviews, audio
 - Production deployment
 - AI usage logging on later teaching, interview, and related operations
 
@@ -91,6 +97,7 @@ Do not treat foundation scaffolding, unused tables, or the diagnostic seed bank 
 - Phase 5 library search happens before generation; `/explore` is the library UI (ADR 014)
 - Phase 6 practice execution and evaluation; `/learn` is the practice UI (ADR 015)
 - Phase 7 deterministic weakness detection; `/skills` explains hypotheses (ADR 016)
+- Phase 8 deterministic recommendation; `/dashboard` shows today’s card (ADR 017)
 
 See `AGENTS.md` for folder and dependency rules.
 
@@ -104,6 +111,7 @@ Migrated:
 - Content: `Card`, `CardSkill`, `CardTopic`, `CardGoal`, `CardObjective`
 - Practice: `DiagnosticSession` (`currentIndex`, `itemLimit`, `plan`), `CardAttempt`, `Evaluation`
 - Intelligence: `LearnerSkillState`, `SkillEvidence`, `SkillStateHistory`, `WeaknessHypothesis`, `WeaknessHypothesisTransition`, `WeaknessHypothesisEvidence`
+- Recommendation: `LearningRecommendation`
 - Memory: `UserCardState`, `ReviewSchedule`
 - Ops: `Notification`, `NotificationPreference`, `ContentGenerationJob`, `PromptVersion`, `AIUsage`
 - Interview/audio: `InterviewSession`, `InterviewMessage`, `InterviewEvaluation`, `AudioAsset`
@@ -135,6 +143,7 @@ See `docs/database/schema.md`.
 - Learners can browse the approved card library and generate a small validated batch when the library has no match
 - Learners can complete multiple-choice, fill-in-the-blank, and short-answer cards and receive structured evaluation feedback
 - Learners can inspect evidence-backed weakness hypotheses and the attempts that support them
+- Learners receive an explainable next-card recommendation and a dashboard summary of weaknesses, improving skills, due reviews, activity, and goals
 
 ## Current blockers
 
@@ -143,8 +152,8 @@ See `docs/database/schema.md`.
 
 ## Next recommended tasks
 
-1. Phase 8: adaptive learning engine and today’s recommendation
-2. Phase 9: teaching and concept explanation after evaluation
+1. Phase 9: teaching and concept explanation after evaluation
+2. Phase 10: spaced repetition and notifications
 
 Follow `docs/ROADMAP.md`. Do not skip to interview, exam, or audio features.
 
@@ -165,17 +174,18 @@ List/query APIs in later phases must paginate and must use transactions for mult
 - Stored interface language does not yet change UI copy
 - Card generation is queued; `pnpm worker` must be running
 - Learn currently practices multiple choice, fill in the blank, and short answer
-- Until Phase 8, Learn selects the least-exposed approved practiceable card rather than a ranked recommendation
 - Learn prefers cards that have at least one skill so practice can write evidence
-- Learn candidate lookup currently considers at most 50 approved practiceable cards per language
+- Recommendation candidate lookup currently considers at most 80 approved practiceable cards per language
 - Generated cards created without a skill filter can lack skill and topic links
 - Teaching explanations after evaluation are still Phase 9
 - History is still unavailable even though attempts, evaluations, and weakness explanations are stored
-- Weakness detection currently runs inline after diagnostic and practice evaluation, and again when Skills loads so earlier evidence can form hypotheses
-- Recommendation ranking is still Phase 8; Learn continues to use the least-exposed library fallback
+- Weakness detection currently runs inline after diagnostic and practice evaluation, and again when Skills or recommendation loads so earlier evidence can form hypotheses
+- Review schedules are read by recommendation and the dashboard, but interval calculation and due-review creation remain Phase 10
+- Dashboard due reviews stay empty until Phase 10 writes `ReviewSchedule` rows
 - Generation currently supports multiple choice, fill in the blank, and short answer
 - Mock generation produces deterministic English placeholder cards
 - Short-answer evaluation currently runs inline on submit
+- Goal progress on the dashboard is an average of linked skill estimates, not an exam band
 
 ## Invariants
 

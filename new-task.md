@@ -11,7 +11,7 @@ First recover project state from:
 
 Then implement the next unfinished roadmap work incrementally.
 
-Current next task: Phase 8 — Adaptive learning engine.
+Current next task: Phase 9 — Teaching and concept explanation.
 Do not skip to interviews, exams, or audio until their dependencies exist.
 
 Work incrementally. Keep the app in a working state.

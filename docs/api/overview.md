@@ -53,6 +53,7 @@ tRPC:
 - `card.findOrGenerate` / `card.requestGeneration` / `card.generationJob`
 - `learning.startOrResume` / `learning.hint` / `learning.submit`
 - `weakness.list` / `weakness.get` / `weakness.interpret`
+- `recommendation.today` / `recommendation.dashboard`
 
 ## Foundation
 

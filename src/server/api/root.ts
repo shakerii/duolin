@@ -7,6 +7,7 @@ import { languageRouter } from "./routers/language";
 import { skillRouter } from "./routers/skill";
 import { topicRouter } from "./routers/topic";
 import { userRouter } from "./routers/user";
+import { recommendationRouter } from "./routers/recommendation";
 import { weaknessRouter } from "./routers/weakness";
 import { createTRPCRouter } from "./trpc";
 
@@ -21,6 +22,7 @@ export const appRouter = createTRPCRouter({
   card: cardRouter,
   learning: learningRouter,
   weakness: weaknessRouter,
+  recommendation: recommendationRouter,
 });
 
 export type AppRouter = typeof appRouter;

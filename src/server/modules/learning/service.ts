@@ -20,6 +20,11 @@ import {
   polarityFromScore,
 } from "@/server/modules/skills/evidence";
 import { recordEvidenceAndUpdateSkillState } from "@/server/modules/skills/service";
+import {
+  consumeRecommendationsForCard,
+  getTodayRecommendation,
+  persistManualRecommendation,
+} from "@/server/modules/recommendation/service";
 import { detectWeaknessesAfterAttempt } from "@/server/modules/weaknesses/service";
 import { practiceCardInclude, toPublicPracticeContent } from "./present";
 import type { StartPracticeInput, SubmitPracticeAnswerInput } from "./schemas";
@@ -36,6 +41,9 @@ const HINT_FALLBACK = "Focus on the skill named on this card and answer in the t
 export async function startOrResumePractice(userId: string, input: StartPracticeInput, deps: LearningDeps = {}) {
   const prisma = deps.prisma ?? getPrisma();
   const language = await resolvePracticeLanguage(prisma, userId, input.languageId);
+  const ranked = input.cardId
+    ? null
+    : await getTodayRecommendation(userId, { languageId: language.id }, { prisma });
 
   const opened = await withTransaction(async (tx) => {
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`practice:${userId}:${language.id}`}))`;
@@ -57,10 +65,25 @@ export async function startOrResumePractice(userId: string, input: StartPractice
 
     const card = input.cardId
       ? await requirePracticeCard(tx, userId, language.id, input.cardId)
-      : await selectNextPracticeCard(tx, userId, language.id);
+      : ranked?.card
+        ? await requirePracticeCard(tx, userId, language.id, ranked.card.id)
+        : null;
 
     if (!card) {
       return { kind: "empty" as const };
+    }
+
+    if (input.cardId) {
+      const profile = await tx.learnerProfile.findUnique({
+        where: { userId },
+        select: { timezone: true },
+      });
+      await persistManualRecommendation(tx, {
+        userId,
+        languageId: language.id,
+        cardId: card.id,
+        timezone: profile?.timezone,
+      });
     }
 
     const attempt = await tx.cardAttempt.create({
@@ -87,17 +110,22 @@ export async function startOrResumePractice(userId: string, input: StartPractice
       language: { id: language.id, name: language.name, code: language.code },
       item: null,
       evaluation: null,
+      recommendation: ranked,
     };
   }
 
+  const recommendation = await loadPracticeRecommendation(prisma, userId, language.id, opened.attempt.cardId);
+
   if (opened.attempt.status === "SUBMITTED" && opened.attempt.evaluations.length === 0) {
-    return evaluateSubmittedAttempt(userId, opened.attempt.id, deps);
+    const evaluated = await evaluateSubmittedAttempt(userId, opened.attempt.id, deps);
+    return { ...evaluated, recommendation };
   }
 
   return {
     empty: false as const,
     item: toPublicItem(opened.attempt),
     evaluation: null,
+    recommendation,
   };
 }
 
@@ -301,6 +329,8 @@ async function evaluateSubmittedAttempt(userId: string, attemptId: string, deps:
       },
     });
 
+    await consumeRecommendationsForCard(tx, userId, attempt.languageId, attempt.cardId);
+
     return created;
   }, prisma);
 
@@ -341,57 +371,28 @@ async function requirePracticeCard(
   return card;
 }
 
-async function selectNextPracticeCard(prisma: LearningDb, userId: string, languageId: string) {
-  const withSkills = await findPracticeCandidates(prisma, userId, languageId, true);
-  const cards = withSkills.length > 0 ? withSkills : await findPracticeCandidates(prisma, userId, languageId, false);
-
-  if (cards.length === 0) {
-    return null;
-  }
-
-  const ranked = [...cards].sort((left, right) => {
-    const leftState = left.userStates[0];
-    const rightState = right.userStates[0];
-    const leftSeen = leftState?.exposureCount ?? 0;
-    const rightSeen = rightState?.exposureCount ?? 0;
-    if (leftSeen !== rightSeen) {
-      return leftSeen - rightSeen;
-    }
-    const leftTime = leftState?.lastReviewedAt?.getTime() ?? 0;
-    const rightTime = rightState?.lastReviewedAt?.getTime() ?? 0;
-    if (leftTime !== rightTime) {
-      return leftTime - rightTime;
-    }
-    return left.difficulty - right.difficulty;
-  });
-
-  return ranked[0] ?? null;
-}
-
-async function findPracticeCandidates(
-  prisma: LearningDb,
+async function loadPracticeRecommendation(
+  prisma: PrismaClient,
   userId: string,
   languageId: string,
-  requireSkills: boolean,
+  cardId: string,
 ) {
-  return prisma.card.findMany({
-    where: {
-      languageId,
-      status: "APPROVED",
-      cardType: { in: [...PRACTICEABLE_CARD_TYPES] },
-      OR: [{ visibility: "SHARED" }, { visibility: "PRIVATE", ownerUserId: userId }],
-      ...(requireSkills ? { cardSkills: { some: {} } } : {}),
-    },
-    include: {
-      ...practiceCardInclude,
-      userStates: {
-        where: { userId },
-        select: { lastReviewedAt: true, exposureCount: true },
-      },
-    },
-    take: 50,
-    orderBy: [{ difficulty: "asc" }, { id: "asc" }],
+  const stored = await prisma.learningRecommendation.findFirst({
+    where: { userId, languageId, cardId, status: "ACTIVE" },
+    orderBy: { createdAt: "desc" },
   });
+  if (!stored) {
+    return null;
+  }
+  return {
+    id: stored.id,
+    reasonCode: stored.reasonCode,
+    reason: stored.reason,
+    expectedBenefit: stored.expectedBenefit,
+    source: stored.source,
+    needsGeneration: stored.needsGeneration,
+    rankingVersion: stored.rankingVersion,
+  };
 }
 
 async function requireOwnedPracticeAttempt(prisma: PrismaClient, userId: string, attemptId: string) {
@@ -502,5 +503,6 @@ function toSubmitResult(
     empty: false as const,
     item: toPublicItem(attempt),
     evaluation: toPublicEvaluation(saved, attempt.card.explanation),
+    recommendation: null,
   };
 }

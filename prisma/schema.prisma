@@ -199,6 +199,18 @@ enum DiagnosticStatus {
   ABANDONED
 }
 
+enum RecommendationStatus {
+  ACTIVE
+  CONSUMED
+  SUPERSEDED
+}
+
+enum RecommendationSource {
+  RANKED
+  MANUAL
+  FALLBACK
+}
+
 // ---------------------------------------------------------------------------
 // Identity (Better Auth). Auth wiring lands in Phase 3.
 // ---------------------------------------------------------------------------
@@ -236,6 +248,7 @@ model User {
   interviewSessions      InterviewSession[]
   audioAssets            AudioAsset[]
   diagnosticSessions     DiagnosticSession[]
+  learningRecommendations LearningRecommendation[]
 
   @@unique([email])
   @@map("user")
@@ -342,6 +355,7 @@ model Language {
   interviewSessions    InterviewSession[]
   audioAssets          AudioAsset[]
   generationJobs       ContentGenerationJob[]
+  learningRecommendations LearningRecommendation[]
 
   @@index([isActive])
 }
@@ -426,6 +440,7 @@ model Topic {
 
   userPreferences UserTopicPreference[]
   cardTopics      CardTopic[]
+  learningRecommendations LearningRecommendation[]
 
   @@index([createdByUserId])
 }
@@ -472,6 +487,7 @@ model Skill {
   learnerSkillStates LearnerSkillState[]
   skillEvidence      SkillEvidence[]
   weaknessHypotheses WeaknessHypothesis[]
+  learningRecommendations LearningRecommendation[]
 
   @@index([parentId])
   @@index([languageId])
@@ -499,6 +515,7 @@ model LearningObjective {
   skillEvidence      SkillEvidence[]
   weaknessHypotheses WeaknessHypothesis[]
   evaluations        Evaluation[]
+  learningRecommendations LearningRecommendation[]
 
   @@unique([skillId, slug, languageCode])
   @@index([parentId])
@@ -544,6 +561,7 @@ model Card {
   userStates      UserCardState[]
   reviewSchedules ReviewSchedule[]
   generationJobs  ContentGenerationJob[]
+  learningRecommendations LearningRecommendation[]
 
   @@unique([languageId, cardType, contentHash])
   @@index([languageId, cardType, difficulty, status])
@@ -872,6 +890,41 @@ model ReviewSchedule {
   @@unique([userId, cardId])
   @@index([userId, nextReviewAt])
   @@index([userId, status, nextReviewAt])
+  @@index([cardId])
+}
+
+/// Persisted next-card decision. Ranking is deterministic; the reason is stored for explainability.
+model LearningRecommendation {
+  id                String                 @id @default(cuid())
+  userId            String
+  user              User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  languageId        String
+  language          Language               @relation(fields: [languageId], references: [id], onDelete: Restrict)
+  cardId            String?
+  card              Card?                  @relation(fields: [cardId], references: [id], onDelete: SetNull)
+  skillId           String?
+  skill             Skill?                 @relation(fields: [skillId], references: [id], onDelete: SetNull)
+  topicId           String?
+  topic             Topic?                 @relation(fields: [topicId], references: [id], onDelete: SetNull)
+  objectiveId       String?
+  objective         LearningObjective?     @relation(fields: [objectiveId], references: [id], onDelete: SetNull)
+  status            RecommendationStatus   @default(ACTIVE)
+  source            RecommendationSource   @default(RANKED)
+  reasonCode        String
+  reason            String
+  expectedBenefit   String
+  priority          Int                    @default(0)
+  needsGeneration   Boolean                @default(false)
+  rankingVersion    String
+  rankingFactors    Json
+  generationRequest Json?
+  recommendedOn     String
+  createdAt         DateTime               @default(now())
+  consumedAt        DateTime?
+  updatedAt         DateTime               @updatedAt
+
+  @@index([userId, languageId, status])
+  @@index([userId, languageId, recommendedOn, status])
   @@index([cardId])
 }
 

@@ -7,7 +7,7 @@ export default function LearnPage() {
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">Learn</h1>
         <p className="mt-2 text-muted-foreground">
-          Complete one card at a time. After you submit, you will see structured feedback for this attempt.
+          Complete one card at a time. Learn uses today’s recommendation unless you open a card from Explore.
         </p>
       </div>
       <section className="rounded-xl border border-border bg-card p-5 shadow-sm">
