@@ -11,7 +11,7 @@ First recover project state from:
 
 Then implement the next unfinished roadmap work incrementally.
 
-Current next task: Phase 9 — Teaching and concept explanation.
+Current next task: Phase 10 — Spaced repetition and notifications.
 Do not skip to interviews, exams, or audio until their dependencies exist.
 
 Work incrementally. Keep the app in a working state.

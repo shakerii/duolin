@@ -112,6 +112,7 @@ These remain true unless an ADR changes them:
 - Phase 6 practice execution and evaluation are documented in ADR 015. Learners practice from `/learn`.
 - Phase 7 weakness detection is documented in ADR 016. Learners inspect hypotheses from `/skills`.
 - Phase 8 recommendation is documented in ADR 017. Dashboard shows today’s recommended card.
+- Phase 9 teaching is documented in ADR 018. Learn offers an optional explanation after evaluation.
 
 ## Checklist
 

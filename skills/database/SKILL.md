@@ -24,7 +24,7 @@ Core aggregates:
 - Preferences: `LearnerProfile` (`onboardingStep`, `onboardingCompletedAt`), `Language`, `UserLanguage`, `LearningGoal`, `UserLearningGoal`, `GoalSkill`, `Topic`, `UserTopicPreference`
 - Taxonomy: `Skill`, `LearningObjective` (parent/child). Global objectives use `languageCode = "*"` because PostgreSQL unique indexes treat `NULL` as distinct
 - Content: `Card`, `CardSkill`, `CardTopic`, `CardGoal`, `CardObjective`
-- Practice: `DiagnosticSession`, `CardAttempt`, `Evaluation`
+- Practice: `DiagnosticSession`, `CardAttempt`, `Evaluation`, `TeachingSession`, `TeachingExplanation`, `TeachingPracticeCheck`
 - Intelligence: `LearnerSkillState`, `SkillEvidence`, `WeaknessHypothesis`, `WeaknessHypothesisTransition`, `WeaknessHypothesisEvidence`, `SkillStateHistory`
 - Memory: `UserCardState`, `ReviewSchedule`
 - Ops: `Notification`, `NotificationPreference`, `ContentGenerationJob`, `PromptVersion`, `AIUsage`

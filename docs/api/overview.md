@@ -54,6 +54,7 @@ tRPC:
 - `learning.startOrResume` / `learning.hint` / `learning.submit`
 - `weakness.list` / `weakness.get` / `weakness.interpret`
 - `recommendation.today` / `recommendation.dashboard`
+- `teaching.request` / `teaching.submitPractice`
 
 ## Foundation
 

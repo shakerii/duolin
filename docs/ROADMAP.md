@@ -17,9 +17,9 @@ Cross-session sources of truth: `AGENTS.md`, `skills/*/SKILL.md`, `docs/PROJECT_
 
 ## Current milestone
 
-**Completed:** Phase 8 — Adaptive learning engine.
+**Completed:** Phase 9 — Teaching and concept explanation.
 
-**Next:** Phase 9 — Teaching and concept explanation.
+**Next:** Phase 10 — Spaced repetition and notifications.
 
 ---
 
@@ -272,7 +272,7 @@ Generation currently covers multiple choice, fill in the blank, and short answer
 - [x] Learner-facing feedback after submit
 - [x] Tests: evaluation schema; closed-type scoring; mock LLM path
 
-Practice currently covers multiple choice, fill in the blank, and short answer. Learn resumes an open attempt or starts the ranked recommendation unless a specific card was opened from Explore. Teaching remains Phase 9. See ADR 015 and ADR 017.
+Practice currently covers multiple choice, fill in the blank, and short answer. Learn resumes an open attempt or starts the ranked recommendation unless a specific card was opened from Explore. After evaluation, learners can request a teaching explanation. See ADR 015, ADR 017, and ADR 018.
 
 ---
 
@@ -363,15 +363,17 @@ Recommendation `recommend.v1` ranks approved practiceable cards and persists the
 
 ### Teaching service
 
-- [ ] Identify objective and mistake type from evaluation
-- [ ] Select teaching strategy
-- [ ] Generate structured explanation (title, simple explanation, comparison, examples, practice)
-- [ ] Personalize with topic, goal, and prior mistakes
-- [ ] Keep explanations concise
-- [ ] Check understanding with a short practice item
-- [ ] Record whether the concept was understood
-- [ ] Support: simple, detailed, more examples, practice, original-language explanation
-- [ ] Tests: teaching prompt isolation; explanation schema validation
+- [x] Identify objective and mistake type from evaluation
+- [x] Select teaching strategy
+- [x] Generate structured explanation (title, simple explanation, comparison, examples, practice)
+- [x] Personalize with topic, goal, and prior mistakes
+- [x] Keep explanations concise
+- [x] Check understanding with a short practice item
+- [x] Record whether the concept was understood
+- [x] Support: simple, detailed, more examples, practice, original-language explanation
+- [x] Tests: teaching prompt isolation; explanation schema validation
+
+Teaching `teaching.explain.v1` is a separate prompt from evaluation. Learn offers an optional explanation after submit, using the preferred explanation language by default. See ADR 018.
 
 ---
 

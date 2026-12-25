@@ -108,6 +108,7 @@ Rules:
 
 - HTTP handlers enqueue long AI work; they do not block on multi-step generation. If Redis enqueue fails, generation may run inline as a fallback.
 - Short-answer practice evaluation currently runs inline on submit so the learner receives feedback in the same request. Usage rows are still recorded. A dedicated evaluation worker can be added later without changing the evaluation module contract.
+- Teaching explanations currently run inline when the learner requests them after evaluation. Usage rows are still recorded.
 - The `content-generation` worker calls `processContentGenerationJob`.
 - Jobs are idempotent. Use a stable job id or idempotency key.
 - Workers call the same domain services as HTTP, not a second implementation.

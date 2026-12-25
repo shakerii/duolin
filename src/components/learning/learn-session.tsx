@@ -10,6 +10,7 @@ import {
   PracticeCardRenderer,
   type PracticeAnswerDraft,
 } from "@/components/learning/card-renderers";
+import { TeachingPanel } from "@/components/learning/teaching-panel";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useTRPC } from "@/trpc/client";
@@ -260,6 +261,8 @@ export function LearnSession() {
         </section>
       ) : null}
 
+      {evaluation ? <TeachingPanel key={item.attemptId} attemptId={item.attemptId} /> : null}
+
       {error ? <p className="text-sm text-amber-700 dark:text-amber-300">{error}</p> : null}
 
       <div className="flex flex-wrap gap-3">
@@ -287,6 +290,7 @@ export function LearnSession() {
             disabled={startMutation.isPending}
             onClick={() => {
               setEvaluation(null);
+              setHint(null);
               startMutation.mutate({});
             }}
           >

@@ -47,3 +47,5 @@ Card generation prompts live under `src/server/ai/prompts/card-generation/`. Gen
 Short-answer practice uses `evaluation.short-answer.v1` under `src/server/ai/prompts/evaluation/`. Evaluation JSON is coerced for common drift, then Zod-validated. The evaluator does not teach a lesson or choose the next card. Closed card types use deterministic scoring.
 
 Optional weakness interpretation uses `weakness.interpret.v1` under `src/server/ai/prompts/weakness/`. The detector remains deterministic. Interpretation is Zod-validated and cannot change hypothesis status, confidence, or skill state.
+
+Teaching uses `teaching.explain.v1` under `src/server/ai/prompts/teaching/`. The teaching prompt does not re-score the original answer. Explanations are coerced, Zod-validated, and rejected if the practice prompt includes the expected answer. Default explanations use the preferred explanation language.

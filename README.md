@@ -6,7 +6,7 @@ This is not a Duolingo clone and not a linear CEFR course.
 
 ## Status
 
-Local foundation, authentication, learner profile setup, the initial diagnostic, the shared card library, card practice with structured evaluation, evidence-backed weakness detection, and explainable recommendations are in place. Teaching, exams, interviews, and audio come later. See [docs/PROJECT_CONTEXT.md](docs/PROJECT_CONTEXT.md) and [docs/ROADMAP.md](docs/ROADMAP.md).
+Local foundation, authentication, learner profile setup, the initial diagnostic, the shared card library, card practice with structured evaluation, evidence-backed weakness detection, explainable recommendations, and post-evaluation teaching explanations are in place. Spaced repetition, exams, interviews, and audio come later. See [docs/PROJECT_CONTEXT.md](docs/PROJECT_CONTEXT.md) and [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Stack
 

@@ -28,7 +28,7 @@ Rules:
 - API keys stay on the server. Never expose them through tRPC or `NEXT_PUBLIC_*`.
 - `getLLMProvider()` returns mock whenever `NODE_ENV=test`.
 - Structured generation and embeddings return provider, model, and token metadata so `AIUsage` can be recorded.
-- Mock structured generation returns schema-valid placeholder cards for registered generation prompt IDs, a schema-valid evaluation object for `evaluation.short-answer.v1`, and a schema-valid interpretation for `weakness.interpret.v1`.
+- Mock structured generation returns schema-valid placeholder cards for registered generation prompt IDs, a schema-valid evaluation object for `evaluation.short-answer.v1`, a schema-valid interpretation for `weakness.interpret.v1`, and a schema-valid explanation for `teaching.explain.v1`.
 - Live evaluation output is coerced for common JSON drift, then Zod-validated. Failed evaluation leaves the attempt `SUBMITTED` so the raw answer can be retried.
 
 ## Model selection

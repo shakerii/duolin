@@ -174,6 +174,12 @@ Phase 8 recommendation notes:
 - Due `ReviewSchedule` rows influence ranking when they exist. Creating schedules remains Phase 10.
 - Dashboard shows today’s recommendation without becoming an analytics dump.
 
+Phase 9 teaching notes:
+
+- Teaching is a separate operation after evaluation. It does not re-score the original answer or choose the next card.
+- Default explanations use the preferred explanation language. Original-language requests use the native language.
+- A teaching concept check may write assisted `TEACHING_CHECK` evidence through the skills path. Weakness detection continues to use diagnostic and practice evidence only.
+
 Phase 4 diagnostic notes:
 
 - Sessions persist `plan`, `currentIndex`, and `itemLimit` so incomplete diagnostics can resume.

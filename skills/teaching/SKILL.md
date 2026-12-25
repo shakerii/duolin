@@ -91,10 +91,19 @@ This signal may become evidence, but only through the evidence pipeline.
 - Do not shame the learner
 - Do not claim official exam judgments
 
+## Current teaching slice
+
+- Teaching lives in `src/server/modules/teaching/` and uses `teaching.explain.v1`.
+- Objective, mistake type, and strategy are selected deterministically from the stored evaluation. The LLM does not re-score the original answer.
+- Default explanations use `LearnerProfile.explanationLanguageId`. Original-language requests use the native language.
+- Learn offers teaching after evaluation. Learners can request simple, detailed, more examples, preferred-language, original-language, or a concept check.
+- Public payloads omit practice expected answers. Practice prompts that include the expected answer are rejected.
+- Understanding is stored on `TeachingSession`. Assisted `TEACHING_CHECK` evidence may update skill state through the skills module. Weakness detection ignores teaching-check evidence.
+
 ## Checklist
 
-- [ ] Teaching service is separate from evaluation
-- [ ] Explanation language comes from preference, not assumption
-- [ ] Structured schema validated
-- [ ] Practice check can be recorded
-- [ ] Prompt version stored
+- [x] Teaching service is separate from evaluation
+- [x] Explanation language comes from preference, not assumption
+- [x] Structured schema validated
+- [x] Practice check can be recorded
+- [x] Prompt version stored

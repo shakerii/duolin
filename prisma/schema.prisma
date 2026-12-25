@@ -211,6 +211,29 @@ enum RecommendationSource {
   FALLBACK
 }
 
+enum TeachingMode {
+  SIMPLE
+  DETAILED
+  MORE_EXAMPLES
+  PRACTICE
+  PREFERRED_LANGUAGE
+  ORIGINAL_LANGUAGE
+}
+
+enum TeachingStrategy {
+  DIRECT_EXPLANATION
+  CONTRAST
+  WORKED_EXAMPLE
+  ERROR_REMEDIATION
+  REINFORCEMENT
+}
+
+enum TeachingUnderstanding {
+  UNCHECKED
+  UNDERSTOOD
+  NOT_UNDERSTOOD
+}
+
 // ---------------------------------------------------------------------------
 // Identity (Better Auth). Auth wiring lands in Phase 3.
 // ---------------------------------------------------------------------------
@@ -249,6 +272,7 @@ model User {
   audioAssets            AudioAsset[]
   diagnosticSessions     DiagnosticSession[]
   learningRecommendations LearningRecommendation[]
+  teachingSessions       TeachingSession[]
 
   @@unique([email])
   @@map("user")
@@ -356,6 +380,9 @@ model Language {
   audioAssets          AudioAsset[]
   generationJobs       ContentGenerationJob[]
   learningRecommendations LearningRecommendation[]
+  teachingSessions     TeachingSession[]      @relation("TeachingTargetLanguage")
+  teachingExplanations TeachingSession[]      @relation("TeachingExplanationLanguage")
+  teachingOriginals    TeachingSession[]      @relation("TeachingOriginalLanguage")
 
   @@index([isActive])
 }
@@ -488,6 +515,7 @@ model Skill {
   skillEvidence      SkillEvidence[]
   weaknessHypotheses WeaknessHypothesis[]
   learningRecommendations LearningRecommendation[]
+  teachingSessions   TeachingSession[]
 
   @@index([parentId])
   @@index([languageId])
@@ -516,6 +544,7 @@ model LearningObjective {
   weaknessHypotheses WeaknessHypothesis[]
   evaluations        Evaluation[]
   learningRecommendations LearningRecommendation[]
+  teachingSessions   TeachingSession[]
 
   @@unique([skillId, slug, languageCode])
   @@index([parentId])
@@ -658,8 +687,9 @@ model CardAttempt {
   createdAt           DateTime           @default(now())
   updatedAt           DateTime           @updatedAt
 
-  evaluations   Evaluation[]
-  skillEvidence SkillEvidence[]
+  evaluations      Evaluation[]
+  skillEvidence    SkillEvidence[]
+  teachingSessions TeachingSession[]
 
   @@index([userId, createdAt])
   @@index([cardId])
@@ -692,10 +722,84 @@ model Evaluation {
   unofficialExamScore      Boolean            @default(false)
   createdAt                DateTime           @default(now())
 
-  skillEvidence SkillEvidence[]
+  skillEvidence    SkillEvidence[]
+  teachingSessions TeachingSession[]
 
   @@unique([attemptId, version])
   @@index([suggestedNextObjectiveId])
+}
+
+/// Post-evaluation teaching request. Separate from evaluation and recommendation.
+model TeachingSession {
+  id                      String                 @id @default(cuid())
+  userId                  String
+  user                    User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  attemptId               String
+  attempt                 CardAttempt            @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  evaluationId            String
+  evaluation              Evaluation             @relation(fields: [evaluationId], references: [id], onDelete: Cascade)
+  languageId              String
+  language                Language               @relation("TeachingTargetLanguage", fields: [languageId], references: [id], onDelete: Restrict)
+  skillId                 String?
+  skill                   Skill?                 @relation(fields: [skillId], references: [id], onDelete: SetNull)
+  objectiveId             String?
+  objective               LearningObjective?     @relation(fields: [objectiveId], references: [id], onDelete: SetNull)
+  explanationLanguageId   String
+  explanationLanguage     Language               @relation("TeachingExplanationLanguage", fields: [explanationLanguageId], references: [id], onDelete: Restrict)
+  originalLanguageId      String?
+  originalLanguage        Language?              @relation("TeachingOriginalLanguage", fields: [originalLanguageId], references: [id], onDelete: SetNull)
+  mode                    TeachingMode           @default(SIMPLE)
+  strategy                TeachingStrategy
+  mistakeType             String
+  requestContext          Json
+  openedAt                DateTime?
+  understanding           TeachingUnderstanding  @default(UNCHECKED)
+  understoodAt            DateTime?
+  createdAt               DateTime               @default(now())
+  updatedAt               DateTime               @updatedAt
+
+  explanations  TeachingExplanation[]
+  practiceCheck TeachingPracticeCheck?
+
+  @@unique([userId, attemptId])
+  @@index([userId, languageId, createdAt])
+  @@index([evaluationId])
+  @@index([skillId])
+  @@index([objectiveId])
+}
+
+model TeachingExplanation {
+  id                    String         @id @default(cuid())
+  teachingSessionId     String
+  teachingSession       TeachingSession @relation(fields: [teachingSessionId], references: [id], onDelete: Cascade)
+  version               Int
+  mode                  TeachingMode
+  explanationLanguageId String
+  payload               Json
+  requestContext        Json
+  promptVersion         String
+  provider              String
+  model                 String
+  createdAt             DateTime       @default(now())
+
+  @@unique([teachingSessionId, version])
+  @@index([teachingSessionId, mode, explanationLanguageId])
+}
+
+model TeachingPracticeCheck {
+  id                String          @id @default(cuid())
+  teachingSessionId String          @unique
+  teachingSession   TeachingSession @relation(fields: [teachingSessionId], references: [id], onDelete: Cascade)
+  prompt            String
+  expectedAnswer    String
+  acceptedAnswers   Json
+  rawAnswer         String?
+  score             Float?
+  understood        Boolean?
+  feedback          String?
+  submittedAt       DateTime?
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
 }
 
 // ---------------------------------------------------------------------------

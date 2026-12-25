@@ -29,6 +29,8 @@ const evidenceSelect = {
   skillId: true,
 } satisfies Prisma.SkillEvidenceSelect;
 
+export const WEAKNESS_EVIDENCE_TYPES = ["PRACTICE_ATTEMPT", "DIAGNOSTIC_ATTEMPT"] as const;
+
 export async function detectWeaknessesAfterAttempt(
   tx: TransactionClient,
   input: {
@@ -68,6 +70,7 @@ async function detectForSkill(
       languageId: input.languageId,
       skillId: input.skillId,
       supersededById: null,
+      evidenceType: { in: [...WEAKNESS_EVIDENCE_TYPES] },
     },
     orderBy: { createdAt: "desc" },
     take: WEAKNESS_THRESHOLDS.windowSize,
@@ -261,7 +264,7 @@ export async function ensureWeaknessDetectionForLanguage(
   prisma: PrismaClient = getPrisma(),
 ) {
   const skills = await prisma.skillEvidence.findMany({
-    where: { userId, languageId, supersededById: null },
+    where: { userId, languageId, supersededById: null, evidenceType: { in: [...WEAKNESS_EVIDENCE_TYPES] } },
     distinct: ["skillId"],
     select: { skillId: true },
   });

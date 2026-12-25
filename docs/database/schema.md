@@ -63,6 +63,8 @@ Private cards require `ownerUserId`. Shared cards survive user deletion; ownersh
 
 `LearningRecommendation` stores each next-card decision: optional card, target skill/topic/objective, reason, expected benefit, ranking factors, ranking version, generation flag, and local recommended date. Status is `ACTIVE`, `CONSUMED`, or `SUPERSEDED`. Source is `RANKED`, `MANUAL`, or `FALLBACK`.
 
+`TeachingSession` is unique per `(userId, attemptId)` and stores the identified objective, mistake type, strategy, explanation language, opened timestamp, and understanding state. `TeachingExplanation` is versioned per session and stores the structured payload, request context, prompt version, provider, and model. `TeachingPracticeCheck` stores the concept-check prompt and accepted answers on the server, plus the learner response and understood signal.
+
 ## Memory, ops, interview, audio
 
 - `UserCardState` and `ReviewSchedule` keep progress and due reviews off the card record.

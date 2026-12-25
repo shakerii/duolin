@@ -477,6 +477,55 @@ function toPublicEvaluation(
   };
 }
 
+export async function getEvaluatedPracticeContext(
+  userId: string,
+  attemptId: string,
+  deps: LearningDeps = {},
+) {
+  const prisma = deps.prisma ?? getPrisma();
+  const attempt = await requireOwnedPracticeAttempt(prisma, userId, attemptId);
+  const evaluation = attempt.evaluations[0];
+  if (attempt.status !== "EVALUATED" || !evaluation) {
+    throw new DomainError("CONFLICT", "Evaluate the card before requesting an explanation.");
+  }
+
+  return {
+    attemptId: attempt.id,
+    userId: attempt.userId,
+    languageId: attempt.languageId,
+    hintUsed: attempt.hintUsed,
+    rawAnswer: attempt.rawAnswer,
+    card: {
+      id: attempt.card.id,
+      cardType: attempt.card.cardType,
+      difficulty: attempt.card.difficulty,
+      scenario: attempt.card.scenario,
+      context: attempt.card.context,
+      instructions: attempt.card.instructions,
+      language: attempt.card.language,
+      skills: attempt.card.cardSkills.map((row) => row.skill),
+      topics: attempt.card.cardTopics.map((row) => row.topic),
+      objectives: attempt.card.cardObjectives.map((row) => row.objective),
+      content: toPublicPracticeContent(attempt.card.cardType, attempt.card.content, attempt.card.expectedAnswer),
+    },
+    evaluation: {
+      id: evaluation.id,
+      overallScore: evaluation.overallScore,
+      detectedErrors: asJsonStringList(evaluation.detectedErrors),
+      suggestedCorrections: asJsonStringList(evaluation.suggestedCorrections),
+      positiveObservations: asJsonStringList(evaluation.positiveObservations),
+      learnerFeedback: evaluation.learnerFeedback,
+      suggestedNextObjectiveId: evaluation.suggestedNextObjectiveId,
+      promptVersion: evaluation.promptVersion,
+      rubricVersion: evaluation.rubricVersion,
+    },
+  };
+}
+
+function asJsonStringList(value: Prisma.JsonValue): string[] {
+  return Array.isArray(value) ? value.filter((item): item is string => typeof item === "string") : [];
+}
+
 function toSubmitResult(
   attempt: {
     id: string;

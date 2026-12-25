@@ -79,7 +79,7 @@ After submit, stay in flow:
 
 Do not force multi-page navigation for a simple card.
 
-Current Learn slice: render the card, optional hint, submit, then show evaluation, attempt score, dimension scores, detected errors, suggested corrections, stored card explanation, recommendation reason, and next card. Teaching offers and reminder requests come later. Show loading, empty, and error states. Keep the UI focused on one card.
+Current Learn slice: render the card, optional hint, submit, then show evaluation, attempt score, dimension scores, detected errors, suggested corrections, stored card explanation, an optional concept explanation, recommendation reason, and next card. Teaching supports simple, detailed, more examples, preferred-language, original-language, and a short concept check. Reminder requests come later. Show loading, empty, and error states. Keep the UI focused on one card.
 
 ### Skills
 

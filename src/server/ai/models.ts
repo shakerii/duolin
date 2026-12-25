@@ -6,6 +6,7 @@ export const AI_OPERATIONS = {
   cardEmbedding: "card-embedding",
   answerEvaluation: "answer-evaluation",
   weaknessInterpretation: "weakness-interpretation",
+  teachingExplanation: "teaching-explanation",
 } as const;
 
 export type AIOperation = (typeof AI_OPERATIONS)[keyof typeof AI_OPERATIONS];

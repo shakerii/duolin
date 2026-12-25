@@ -74,14 +74,19 @@ Duolin is a new adaptive language-learning platform. The repository started empt
   - Recommendation reason, expected benefit, and ranking factors persisted on `LearningRecommendation`
   - Learn starts the ranked card unless the learner opens a specific Explore card
   - Dashboard shows today’s recommendation, important weaknesses, improving skills, due reviews, recent activity, and goal progress estimates
+- Phase 9 teaching and concept explanation:
+  - Teaching is a separate module and prompt from evaluation
+  - Deterministic objective, mistake-type, and strategy selection from the stored evaluation
+  - Structured explanations in the preferred explanation language, with original-language, detailed, more-examples, and simple modes
+  - Short concept check scored deterministically; understood / not understood is stored
+  - Teaching sessions, explanation versions, and practice checks persisted; expected answers stay on the server
 
 Not implemented yet:
 
-- Teaching after evaluation
 - Spaced-repetition scheduling and notifications
 - Exams, interviews, audio
 - Production deployment
-- AI usage logging on later teaching, interview, and related operations
+- AI usage logging on later interview and related operations
 
 Do not treat foundation scaffolding, unused tables, or the diagnostic seed bank as a completed learning product. Schema for later phases exists; those features are not built.
 
@@ -98,6 +103,7 @@ Do not treat foundation scaffolding, unused tables, or the diagnostic seed bank 
 - Phase 6 practice execution and evaluation; `/learn` is the practice UI (ADR 015)
 - Phase 7 deterministic weakness detection; `/skills` explains hypotheses (ADR 016)
 - Phase 8 deterministic recommendation; `/dashboard` shows today’s card (ADR 017)
+- Phase 9 teaching after evaluation; `/learn` offers an optional explanation (ADR 018)
 
 See `AGENTS.md` for folder and dependency rules.
 
@@ -112,6 +118,7 @@ Migrated:
 - Practice: `DiagnosticSession` (`currentIndex`, `itemLimit`, `plan`), `CardAttempt`, `Evaluation`
 - Intelligence: `LearnerSkillState`, `SkillEvidence`, `SkillStateHistory`, `WeaknessHypothesis`, `WeaknessHypothesisTransition`, `WeaknessHypothesisEvidence`
 - Recommendation: `LearningRecommendation`
+- Teaching: `TeachingSession`, `TeachingExplanation`, `TeachingPracticeCheck`
 - Memory: `UserCardState`, `ReviewSchedule`
 - Ops: `Notification`, `NotificationPreference`, `ContentGenerationJob`, `PromptVersion`, `AIUsage`
 - Interview/audio: `InterviewSession`, `InterviewMessage`, `InterviewEvaluation`, `AudioAsset`
@@ -124,7 +131,7 @@ See `docs/database/schema.md`.
 
 - Auth: Better Auth email/password, Prisma adapter, session cookies
 - LLM: OpenAI-compatible adapter at `OPENAI_BASE_URL`; mock provider for tests and missing keys
-- Generation usage: prompt versions and `AIUsage` rows for card generation, quality check, embeddings, short-answer evaluation, and optional weakness interpretation
+- Generation usage: prompt versions and `AIUsage` rows for card generation, quality check, embeddings, short-answer evaluation, teaching explanations, and optional weakness interpretation
 - TTS/STT: interfaces only
 - Storage: local disk helper
 - Notifications: schema only
@@ -144,6 +151,7 @@ See `docs/database/schema.md`.
 - Learners can complete multiple-choice, fill-in-the-blank, and short-answer cards and receive structured evaluation feedback
 - Learners can inspect evidence-backed weakness hypotheses and the attempts that support them
 - Learners receive an explainable next-card recommendation and a dashboard summary of weaknesses, improving skills, due reviews, activity, and goals
+- Learners can request a concept explanation after evaluation, switch explanation depth or language, and complete a short understanding check
 
 ## Current blockers
 
@@ -152,8 +160,8 @@ See `docs/database/schema.md`.
 
 ## Next recommended tasks
 
-1. Phase 9: teaching and concept explanation after evaluation
-2. Phase 10: spaced repetition and notifications
+1. Phase 10: spaced repetition and notifications
+2. Phase 11: exam preparation and learning goals
 
 Follow `docs/ROADMAP.md`. Do not skip to interview, exam, or audio features.
 
@@ -177,8 +185,9 @@ List/query APIs in later phases must paginate and must use transactions for mult
 - Learn prefers cards that have at least one skill so practice can write evidence
 - Recommendation candidate lookup currently considers at most 80 approved practiceable cards per language
 - Generated cards created without a skill filter can lack skill and topic links
-- Teaching explanations after evaluation are still Phase 9
-- History is still unavailable even though attempts, evaluations, and weakness explanations are stored
+- Teaching explanations currently run inline when the learner requests them
+- Teaching concept checks are scored against accepted answers; they write assisted evidence and do not confirm weaknesses
+- History is still unavailable even though attempts, evaluations, teaching sessions, and weakness explanations are stored
 - Weakness detection currently runs inline after diagnostic and practice evaluation, and again when Skills or recommendation loads so earlier evidence can form hypotheses
 - Review schedules are read by recommendation and the dashboard, but interval calculation and due-review creation remain Phase 10
 - Dashboard due reviews stay empty until Phase 10 writes `ReviewSchedule` rows

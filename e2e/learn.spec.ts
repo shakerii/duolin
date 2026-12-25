@@ -66,4 +66,12 @@ test("learner can submit a practice card and see evaluation feedback", async ({ 
   await page.getByRole("button", { name: "Submit answer" }).click();
   await expect(page.getByRole("heading", { name: "Evaluation" })).toBeVisible();
   await expect(page.getByText(/This is performance on this activity, not a skill estimate/i)).toBeVisible();
+  await page.getByRole("button", { name: "Explain this concept" }).click();
+  await expect(page.getByRole("heading", { name: "Concept explanation" })).toBeVisible();
+  await expect(page.getByText(/This does not change the evaluation score/i)).toBeVisible();
+  await page.getByRole("button", { name: "Practice this concept" }).click();
+  await expect(page.getByLabel("Concept check answer")).toBeVisible();
+  await page.getByLabel("Concept check answer").fill("The migration ran longer than planned.");
+  await page.getByRole("button", { name: "Submit concept check" }).click();
+  await expect(page.getByText(/The concept check was understood/i)).toBeVisible();
 });
