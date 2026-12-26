@@ -30,6 +30,9 @@ export type SelectedRubric = {
   dimensions: RubricDimension[];
   notes: string;
   unofficialExamScore: boolean;
+  frameworkConfigId: string | null;
+  appliedGoalIds: string[];
+  unofficialDisclaimer: string | null;
 };
 
 export type PracticeEvaluationResult = {
@@ -49,6 +52,9 @@ export type PracticeEvaluationResult = {
   rubricVersion: string;
   evaluationLogicVersion: string;
   unofficialExamScore: boolean;
+  frameworkConfigId: string | null;
+  appliedGoalIds: string[];
+  unofficialDisclaimer: string | null;
   modality: "RECOGNITION" | "PRODUCTION" | "MIXED";
   evaluatorConfidence: number;
 };

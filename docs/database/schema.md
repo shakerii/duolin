@@ -27,6 +27,7 @@ Target languages live in `UserLanguage`. Native language is not assumed to equal
 | `Language` | Seeded language catalog |
 | `LearningGoal` / `UserLearningGoal` | Data-driven goals, including custom user goals |
 | `GoalSkill` | Skills a catalog goal emphasizes |
+| `GoalFrameworkConfig` | Versioned goal/exam structure, rubrics, activity types, timing, and unofficial score mapping |
 | `Topic` / `UserTopicPreference` | Catalog and custom topics with per-language priority |
 
 Canonical seed lists live in `src/server/modules/catalog/`. `pnpm db:seed` upserts them and is safe to re-run.
@@ -49,7 +50,7 @@ Private cards require `ownerUserId`. Shared cards survive user deletion; ownersh
 
 `DiagnosticSession` identifies resumable diagnostics and stores `currentIndex`, `itemLimit`, and the selected item `plan`. `CardAttempt.kind` distinguishes diagnostic, practice, review, and interview attempts. Diagnostic attempts require `diagnosticSessionId`. Practice attempts store `rawAnswer`, `hintUsed`, and `attemptScore`.
 
-`Evaluation` is versioned per attempt. Attempt score stays on the attempt; skill estimates live elsewhere. Practice evaluations record evaluator kind, provider, model, prompt version, rubric version, and evaluation logic version. `UserCardState` tracks per-user exposure, last score, and suspension. After Phase 10 practice evaluation, `ReviewSchedule` stores the next review, interval, recall quality, algorithm version, and suspension.
+`Evaluation` is versioned per attempt. Attempt score stays on the attempt; skill estimates live elsewhere. Practice evaluations record evaluator kind, provider, model, prompt version, rubric version, evaluation logic version, optional `goalFrameworkConfigId`, and the goal ids that influenced scoring. `UserCardState` tracks per-user exposure, last score, and suspension. After Phase 10 practice evaluation, `ReviewSchedule` stores the next review, interval, recall quality, algorithm version, and suspension.
 
 ## Learner intelligence
 

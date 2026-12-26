@@ -93,6 +93,8 @@ Current Skills slice: skill estimates plus active weakness hypotheses. Each hypo
 
 Show each goal separately. Exam goals show unofficial practice estimates.
 
+Current Goals slice: per-goal skill coverage, related weaknesses, recent practice, framework version, unofficial estimates, optional target date, and custom rubric editing. Goal selection and topics remain on the same page.
+
 ### Interview
 
 Conversation layout: interviewer messages, learner responses, audio controls when available, progress, session controls.

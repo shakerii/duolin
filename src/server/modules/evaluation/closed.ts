@@ -60,6 +60,9 @@ export function evaluateMultipleChoice(input: {
     rubricVersion: input.rubric.version,
     evaluationLogicVersion: EVALUATION_LOGIC_VERSION,
     unofficialExamScore: input.rubric.unofficialExamScore,
+    frameworkConfigId: input.rubric.frameworkConfigId,
+    appliedGoalIds: input.rubric.appliedGoalIds,
+    unofficialDisclaimer: input.rubric.unofficialDisclaimer,
     modality: "RECOGNITION",
     evaluatorConfidence: confidence,
   };
@@ -146,6 +149,9 @@ export function evaluateFillInTheBlank(input: {
     rubricVersion: input.rubric.version,
     evaluationLogicVersion: EVALUATION_LOGIC_VERSION,
     unofficialExamScore: input.rubric.unofficialExamScore,
+    frameworkConfigId: input.rubric.frameworkConfigId,
+    appliedGoalIds: input.rubric.appliedGoalIds,
+    unofficialDisclaimer: input.rubric.unofficialDisclaimer,
     modality: "PRODUCTION",
     evaluatorConfidence: 0.9,
   };

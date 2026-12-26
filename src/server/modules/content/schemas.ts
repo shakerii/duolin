@@ -29,6 +29,7 @@ export const generationRequestSchema = z.object({
   topicId: z.string().min(1).optional(),
   objectiveId: z.string().min(1).optional(),
   goalId: z.string().min(1).optional(),
+  goalIds: z.array(z.string().min(1)).max(8).optional(),
   difficulty: z.number().int().min(0).max(10).default(4),
   batchSize: z.number().int().min(1).max(3).optional(),
 });

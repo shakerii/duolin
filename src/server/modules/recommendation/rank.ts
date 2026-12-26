@@ -69,6 +69,7 @@ export type RankingContext = {
 export type RankingFactors = {
   weakness: number;
   examGoal: number;
+  combinedGoal: number;
   goalSkill: number;
   topic: number;
   dueReview: number;
@@ -113,12 +114,14 @@ export type RankingDecision = {
   targetTopicId: string | null;
   targetDifficulty: number;
   targetGoalId: string | null;
+  targetGoalIds: string[];
   ranked: RankedCard[];
 };
 
 const EMPTY_FACTORS: RankingFactors = {
   weakness: 0,
   examGoal: 0,
+  combinedGoal: 0,
   goalSkill: 0,
   topic: 0,
   dueReview: 0,
@@ -186,6 +189,7 @@ export function chooseRecommendation(
       targetTopicId: target.topicId,
       targetDifficulty: target.difficulty,
       targetGoalId: target.goalId,
+      targetGoalIds: context.goals.map((goal) => goal.goalId),
       ranked,
     };
   }
@@ -205,6 +209,7 @@ export function chooseRecommendation(
     targetTopicId: needsGeneration ? target.topicId ?? winner.card.topicIds[0] ?? null : winner.card.topicIds[0] ?? target.topicId,
     targetDifficulty: target.difficulty,
     targetGoalId: target.goalId,
+    targetGoalIds: context.goals.map((goal) => goal.goalId),
     ranked,
   };
 }
@@ -220,6 +225,7 @@ function applyRecencyFilter(cards: RankableCard[], context: RankingContext): Ran
 function scoreCard(card: RankableCard, context: RankingContext, weights: RecommendationWeights): RankedCard {
   const weakness = scoreWeakness(card, context.weaknesses, weights);
   const examGoal = scoreExamGoal(card, context.goals, weights);
+  const combinedGoal = scoreCombinedGoal(card, context.goals, weights);
   const goalSkill = scoreGoalSkill(card, context.goals, weights);
   const topic = scoreTopic(card, context.topics, weights);
   const dueReview = card.dueReview ? weights.dueReview : 0;
@@ -232,6 +238,7 @@ function scoreCard(card: RankableCard, context: RankingContext, weights: Recomme
   const factors: RankingFactors = {
     weakness: weakness.score,
     examGoal,
+    combinedGoal,
     goalSkill,
     topic,
     dueReview,
@@ -245,6 +252,7 @@ function scoreCard(card: RankableCard, context: RankingContext, weights: Recomme
   const score =
     factors.weakness +
     factors.examGoal +
+    factors.combinedGoal +
     factors.goalSkill +
     factors.topic +
     factors.dueReview +
@@ -320,8 +328,17 @@ function scoreGoalSkill(card: RankableCard, goals: RankingGoal[], weights: Recom
   if (goals.length === 0) {
     return 0;
   }
-  const matched = goals.some((goal) => goal.skillIds.some((skillId) => card.skillIds.includes(skillId)));
+  const matched = goals.some((goal) => goalMatchesCard(goal, card));
   return matched ? weights.goalSkill : 0;
+}
+
+function scoreCombinedGoal(card: RankableCard, goals: RankingGoal[], weights: RecommendationWeights): number {
+  const matched = goals.filter((goal) => goalMatchesCard(goal, card));
+  return matched.length >= 2 ? weights.combinedGoal : 0;
+}
+
+function goalMatchesCard(goal: RankingGoal, card: RankableCard): boolean {
+  return card.goalIds.includes(goal.goalId) || goal.skillIds.some((skillId) => card.skillIds.includes(skillId));
 }
 
 function scoreTopic(card: RankableCard, topics: RankingTopic[], weights: RecommendationWeights): number {
@@ -456,11 +473,28 @@ function explainWinner(
 
   if (winner.factors.examGoal > 0) {
     const examGoal = context.goals.find((goal) => goal.category === "EXAM");
+    const otherGoals = context.goals.filter(
+      (goal) => goal.goalId !== examGoal?.goalId && goalMatchesCard(goal, winner.card),
+    );
+    const combined =
+      otherGoals.length > 0
+        ? ` It also serves ${otherGoals.map((goal) => goal.name).join(" and ")}.`
+        : "";
     return {
       reasonCode: "EXAM_GOAL",
-      reason: `This card matches ${examGoal?.name ?? "an exam goal"} and stays close to the current skill estimate.`,
-      expectedBenefit: "Practice a skill tied to an active exam goal.",
+      reason: `This card matches ${examGoal?.name ?? "an exam goal"} and stays close to the current skill estimate.${combined}`,
+      expectedBenefit: "Practice a skill tied to an active exam goal without dropping other useful goals.",
       priority: 70,
+    };
+  }
+
+  if (winner.factors.combinedGoal > 0) {
+    const matched = context.goals.filter((goal) => goalMatchesCard(goal, winner.card));
+    return {
+      reasonCode: "GOAL_SKILL",
+      reason: `This card supports ${matched.map((goal) => goal.name).join(" and ")} together.`,
+      expectedBenefit: "Practice a scenario that serves more than one active goal.",
+      priority: 65,
     };
   }
 

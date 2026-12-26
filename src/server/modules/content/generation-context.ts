@@ -10,6 +10,7 @@ export type CompactGenerationContext = {
   topic: { id: string; slug: string; name: string } | null;
   objective: { id: string; slug: string; title: string } | null;
   goal: { id: string; slug: string; name: string } | null;
+  goals: Array<{ id: string; slug: string; name: string }>;
   knownWeaknesses: Array<{ skillSlug: string; summary: string }>;
   recentScenarios: string[];
   diversitySeed: number;
@@ -22,7 +23,7 @@ export async function buildCompactGenerationContext(
   input: GenerationRequestInput,
   diversitySeed: number,
 ): Promise<CompactGenerationContext> {
-  const [profile, skill, topic, objective, goal, weaknesses, recentCards] = await Promise.all([
+  const [profile, skill, topic, objective, goal, activeGoals, weaknesses, recentCards] = await Promise.all([
     prisma.learnerProfile.findUnique({
       where: { userId },
       include: { nativeLanguage: { select: { id: true, code: true, name: true } } },
@@ -51,6 +52,12 @@ export async function buildCompactGenerationContext(
           select: { id: true, slug: true, name: true },
         })
       : Promise.resolve(null),
+    prisma.userLearningGoal.findMany({
+      where: { userId, languageId: language.id },
+      orderBy: [{ priority: "desc" }, { createdAt: "asc" }],
+      take: 8,
+      include: { goal: { select: { id: true, slug: true, name: true } } },
+    }),
     prisma.weaknessHypothesis.findMany({
       where: {
         userId,
@@ -78,6 +85,7 @@ export async function buildCompactGenerationContext(
     topic,
     objective,
     goal,
+    goals: activeGoals.map((row) => row.goal),
     knownWeaknesses: weaknesses.map((row) => ({
       skillSlug: row.skill.slug,
       summary: row.summary,
@@ -99,6 +107,14 @@ export function formatGenerationUserPrompt(context: CompactGenerationContext): s
     `topic: ${context.topic ? `${context.topic.name} (${context.topic.slug})` : "unspecified"}`,
     `objective: ${context.objective ? `${context.objective.title} (${context.objective.slug})` : "unspecified"}`,
     `goal: ${context.goal ? `${context.goal.name} (${context.goal.slug})` : "unspecified"}`,
+    `activeGoals: ${
+      context.goals.length
+        ? context.goals.map((goal) => `${goal.name} (${goal.slug})`).join("; ")
+        : "none"
+    }`,
+    context.goals.length > 1
+      ? "Combine active goals in one realistic scenario when possible. Do not exclude useful practice for the other goals."
+      : "Use the active goal when it is specified.",
     `knownWeaknesses: ${
       context.knownWeaknesses.length
         ? context.knownWeaknesses.map((item) => `${item.skillSlug}: ${item.summary}`).join("; ")

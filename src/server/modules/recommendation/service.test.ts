@@ -83,7 +83,7 @@ describeIfDb("learning recommendation service", () => {
     const usageBefore = await prisma.aIUsage.count({ where: { userId } });
     const recommendation = await getTodayRecommendation(userId, { languageId: englishId }, { prisma });
 
-    expect(recommendation.rankingVersion).toBe("recommend.v1");
+    expect(recommendation.rankingVersion).toBe("recommend.v2");
     expect(recommendation.reason.length).toBeGreaterThan(10);
     expect(recommendation.card).not.toBeNull();
     expect(recommendation.skill?.id).toBe(writingSkillId);

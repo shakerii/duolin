@@ -24,6 +24,11 @@ enum GoalCategory {
   CUSTOM
 }
 
+enum GoalFrameworkStatus {
+  ACTIVE
+  SUPERSEDED
+}
+
 enum CardType {
   MULTIPLE_CHOICE
   FILL_IN_THE_BLANK
@@ -255,6 +260,7 @@ model User {
   userLearningGoals      UserLearningGoal[]
   userTopicPreferences   UserTopicPreference[]
   createdGoals           LearningGoal[]          @relation("GoalCreator")
+  createdFrameworks      GoalFrameworkConfig[]   @relation("FrameworkCreator")
   createdTopics          Topic[]                 @relation("TopicCreator")
   ownedCards             Card[]                  @relation("CardOwner")
   cardAttempts           CardAttempt[]
@@ -416,12 +422,44 @@ model LearningGoal {
   createdAt           DateTime     @default(now())
   updatedAt           DateTime     @updatedAt
 
-  userGoals  UserLearningGoal[]
-  cardGoals  CardGoal[]
-  goalSkills GoalSkill[]
+  userGoals         UserLearningGoal[]
+  cardGoals         CardGoal[]
+  goalSkills        GoalSkill[]
+  frameworkConfigs  GoalFrameworkConfig[]
 
   @@index([category])
   @@index([createdByUserId])
+}
+
+/// Versioned goal/exam framework. Historical evaluations keep the config they used.
+model GoalFrameworkConfig {
+  id                     String               @id @default(cuid())
+  goalId                 String
+  goal                   LearningGoal         @relation(fields: [goalId], references: [id], onDelete: Cascade)
+  createdByUserId        String?
+  createdBy              User?                @relation("FrameworkCreator", fields: [createdByUserId], references: [id], onDelete: SetNull)
+  frameworkKey           String
+  version                Int
+  slug                   String               @unique
+  title                  String
+  sourceNotes            String
+  sections               Json
+  skillSlugs             Json
+  objectiveSlugs         Json
+  activityTypes          Json
+  timeConstraints        Json
+  rubrics                Json
+  unofficialScoreMapping Json?
+  status                 GoalFrameworkStatus  @default(ACTIVE)
+  createdAt              DateTime             @default(now())
+  updatedAt              DateTime             @updatedAt
+
+  evaluations Evaluation[]
+
+  @@unique([goalId, version])
+  @@index([frameworkKey, status])
+  @@index([createdByUserId])
+  @@index([goalId, status])
 }
 
 model UserLearningGoal {
@@ -720,6 +758,9 @@ model Evaluation {
   rubricVersion            String
   evaluationLogicVersion   String
   unofficialExamScore      Boolean            @default(false)
+  goalFrameworkConfigId    String?
+  goalFrameworkConfig      GoalFrameworkConfig? @relation(fields: [goalFrameworkConfigId], references: [id], onDelete: SetNull)
+  appliedGoalIds           Json               @default("[]")
   createdAt                DateTime           @default(now())
 
   skillEvidence    SkillEvidence[]
@@ -727,6 +768,7 @@ model Evaluation {
 
   @@unique([attemptId, version])
   @@index([suggestedNextObjectiveId])
+  @@index([goalFrameworkConfigId])
 }
 
 /// Post-evaluation teaching request. Separate from evaluation and recommendation.

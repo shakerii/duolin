@@ -366,9 +366,10 @@ async function generateOneCard(input: {
         data: { cardId: card.id, objectiveId: input.request.objectiveId },
       });
     }
-    if (input.request.goalId) {
+    const goalIds = [...new Set([input.request.goalId, ...(input.request.goalIds ?? [])].filter(Boolean))] as string[];
+    for (const goalId of goalIds) {
       await tx.cardGoal.create({
-        data: { cardId: card.id, goalId: input.request.goalId },
+        data: { cardId: card.id, goalId },
       });
     }
 

@@ -1,4 +1,4 @@
-export const RECOMMENDATION_VERSION = "recommend.v1";
+export const RECOMMENDATION_VERSION = "recommend.v2";
 
 export const RECOMMENDATION_WEIGHTS = {
   confirmedWeakness: 40,
@@ -6,6 +6,7 @@ export const RECOMMENDATION_WEIGHTS = {
   improvingWeakness: 18,
   reassessment: 22,
   examGoal: 16,
+  combinedGoal: 10,
   goalSkill: 12,
   topicPriority: 8,
   dueReview: 36,

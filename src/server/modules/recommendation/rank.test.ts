@@ -136,7 +136,7 @@ describe("recommendation ranking", () => {
     expect(decision.reasonCode).toBe("WEAKNESS");
     expect(decision.reason).toContain("Writing");
     expect(decision.needsGeneration).toBe(false);
-    expect(decision.rankingVersion).toBe("recommend.v1");
+    expect(decision.rankingVersion).toBe("recommend.v2");
   });
 
   it("flags generation when no library card covers the target weakness", () => {
@@ -186,5 +186,47 @@ describe("recommendation ranking", () => {
     );
 
     expect(ranked[0]?.card.id).toBe("other-card");
+  });
+
+  it("boosts a card that serves two active goals together", () => {
+    const ranked = rankCards(
+      [
+        card({
+          id: "combined-card",
+          skillIds: ["skill-speaking", "skill-professional"],
+          skillNames: { "skill-speaking": "Speaking", "skill-professional": "Professional vocabulary" },
+        }),
+        card({
+          id: "single-goal-card",
+          skillIds: ["skill-speaking"],
+          skillNames: { "skill-speaking": "Speaking" },
+        }),
+      ],
+      context({
+        skillStates: [
+          { skillId: "skill-speaking", estimatedAbility: 50, status: "DEVELOPING", trend: "STABLE" },
+          { skillId: "skill-professional", estimatedAbility: 48, status: "DEVELOPING", trend: "STABLE" },
+        ],
+        goals: [
+          {
+            goalId: "goal-ielts",
+            name: "IELTS Academic",
+            category: "EXAM",
+            priority: 2,
+            skillIds: ["skill-speaking"],
+          },
+          {
+            goalId: "goal-se",
+            name: "Software engineering communication",
+            category: "PROFESSIONAL",
+            priority: 1,
+            skillIds: ["skill-professional"],
+          },
+        ],
+      }),
+    );
+
+    expect(ranked[0]?.card.id).toBe("combined-card");
+    expect(ranked[0]?.factors.combinedGoal).toBeGreaterThan(0);
   });
 });

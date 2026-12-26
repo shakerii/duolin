@@ -1,18 +1,37 @@
+const MAX_LIST_ITEM_CHARS = 400;
+const MAX_FEEDBACK_CHARS = 1200;
+const MAX_OBJECTIVE_SLUG_CHARS = 80;
+
+function clip(value: string, maxChars: number): string {
+  if (value.length <= maxChars) {
+    return value;
+  }
+  return value.slice(0, maxChars).trimEnd();
+}
+
 function asStringList(value: unknown): string[] {
   if (Array.isArray(value)) {
     return value
-      .flatMap((entry) => (typeof entry === "string" ? [entry.trim()] : []))
+      .flatMap((entry) => (typeof entry === "string" ? [clip(entry.trim(), MAX_LIST_ITEM_CHARS)] : []))
       .filter(Boolean)
       .slice(0, 12);
   }
   if (typeof value === "string" && value.trim()) {
     return value
       .split(/\n+|;\s+/)
-      .map((entry) => entry.trim())
+      .map((entry) => clip(entry.trim(), MAX_LIST_ITEM_CHARS))
       .filter(Boolean)
       .slice(0, 12);
   }
   return [];
+}
+
+function asClippedString(value: unknown, maxChars: number): unknown {
+  if (typeof value !== "string") {
+    return value;
+  }
+  const trimmed = value.trim();
+  return trimmed ? clip(trimmed, maxChars) : value;
 }
 
 function asScore(value: unknown): number | undefined {
@@ -52,5 +71,10 @@ export function coerceEvaluationOutput(value: unknown): unknown {
     detectedErrors: asStringList(raw.detectedErrors),
     suggestedCorrections: asStringList(raw.suggestedCorrections),
     positiveObservations: asStringList(raw.positiveObservations),
+    learnerFeedback: asClippedString(raw.learnerFeedback, MAX_FEEDBACK_CHARS),
+    suggestedNextObjectiveSlug: asClippedString(
+      raw.suggestedNextObjectiveSlug,
+      MAX_OBJECTIVE_SLUG_CHARS,
+    ),
   };
 }

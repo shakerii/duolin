@@ -4,7 +4,8 @@ import { MockLLMProvider } from "@/server/ai/providers/mock-provider";
 import { evaluateFillInTheBlank, evaluateMultipleChoice } from "./closed";
 import { coerceEvaluationOutput } from "./coerce";
 import { evaluatePracticeAnswer } from "./evaluate";
-import { selectRubric } from "./rubrics";
+import { GOAL_FRAMEWORK_CATALOG } from "@/server/modules/catalog/goal-frameworks";
+import { selectRubric, type RubricGoalFramework } from "./rubrics";
 
 const prismaStub = {
   promptVersion: {
@@ -73,7 +74,102 @@ describe("rubric selection", () => {
     expect(rubric.unofficialExamScore).toBe(true);
     expect(rubric.dimensions.some((dimension) => dimension.id === "pronunciation")).toBe(false);
   });
+
+  it("uses distinct IELTS, TOEFL, and PTE short-answer rubrics", () => {
+    const ielts = selectRubric({
+      cardType: "SHORT_ANSWER",
+      cardRubric: null,
+      skillSlugs: ["writing"],
+      objectiveTitles: [],
+      goalCategories: ["EXAM"],
+      frameworks: [frameworkFromCatalog("ielts-academic", 3)],
+    });
+    const toefl = selectRubric({
+      cardType: "SHORT_ANSWER",
+      cardRubric: null,
+      skillSlugs: ["writing"],
+      objectiveTitles: [],
+      goalCategories: ["EXAM"],
+      frameworks: [frameworkFromCatalog("toefl-ibt", 3)],
+    });
+    const pte = selectRubric({
+      cardType: "SHORT_ANSWER",
+      cardRubric: null,
+      skillSlugs: ["writing"],
+      objectiveTitles: [],
+      goalCategories: ["EXAM"],
+      frameworks: [frameworkFromCatalog("pte-academic", 3)],
+    });
+
+    expect(ielts.version).toBe("ielts-academic.v1.short-answer");
+    expect(toefl.version).toBe("toefl-ibt.v1.short-answer");
+    expect(pte.version).toBe("pte-academic.v1.short-answer");
+    expect(ielts.dimensions.map((dimension) => dimension.id)).toEqual([
+      "task-response",
+      "coherence-cohesion",
+      "lexical-resource",
+      "grammatical-range",
+    ]);
+    expect(toefl.dimensions.map((dimension) => dimension.id)).toEqual([
+      "topic-development",
+      "organization",
+      "language-use",
+    ]);
+    expect(pte.dimensions.map((dimension) => dimension.id)).toEqual([
+      "content",
+      "form",
+      "grammar",
+      "vocabulary",
+      "spelling",
+    ]);
+    expect(ielts.unofficialDisclaimer).toMatch(/unofficial/i);
+  });
+
+  it("keeps a higher-priority exam rubric when goals are combined", () => {
+    const rubric = selectRubric({
+      cardType: "SHORT_ANSWER",
+      cardRubric: null,
+      skillSlugs: ["speaking.coherence", "vocabulary.professional"],
+      objectiveTitles: ["Incident communication language"],
+      goalCategories: ["EXAM", "PROFESSIONAL"],
+      frameworks: [
+        frameworkFromCatalog("ielts-academic", 4),
+        frameworkFromCatalog("software-engineering-communication", 2),
+      ],
+    });
+
+    expect(rubric.version).toBe("ielts-academic.v1.short-answer");
+    expect(rubric.appliedGoalIds).toEqual(["goal-ielts-academic", "goal-software-engineering-communication"]);
+    expect(rubric.notes).toContain("IELTS Academic");
+    expect(rubric.notes).toContain("Software engineering communication");
+  });
 });
+
+function frameworkFromCatalog(goalSlug: string, priority: number): RubricGoalFramework {
+  const seed = GOAL_FRAMEWORK_CATALOG.find((item) => item.goalSlug === goalSlug);
+  if (!seed) {
+    throw new Error(`Missing framework ${goalSlug}`);
+  }
+  return {
+    configId: `config-${goalSlug}`,
+    goalId: `goal-${goalSlug}`,
+    goalName: seed.title,
+    category: seed.unofficialScoreMapping ? "EXAM" : "PROFESSIONAL",
+    priority,
+    slug: seed.slug,
+    skillSlugs: [...seed.skillSlugs],
+    rubrics: {
+      MULTIPLE_CHOICE: { dimensions: [...seed.rubrics.MULTIPLE_CHOICE.dimensions], notes: seed.rubrics.MULTIPLE_CHOICE.notes },
+      FILL_IN_THE_BLANK: {
+        dimensions: [...seed.rubrics.FILL_IN_THE_BLANK.dimensions],
+        notes: seed.rubrics.FILL_IN_THE_BLANK.notes,
+      },
+      SHORT_ANSWER: { dimensions: [...seed.rubrics.SHORT_ANSWER.dimensions], notes: seed.rubrics.SHORT_ANSWER.notes },
+    },
+    unofficialScoreMapping: seed.unofficialScoreMapping,
+    isCustom: false,
+  };
+}
 
 describe("closed-type scoring", () => {
   const rubric = selectRubric({
@@ -164,6 +260,27 @@ describe("evaluation coercion", () => {
     expect(coerced.overallScore).toBe(0.82);
     expect(coerced.dimensionScores.clarity).toBe(0.8);
     expect(coerced.supportingEvidence).toEqual(["The response names the failure."]);
+  });
+
+  it("clips oversized live-model evidence so Zod validation can accept the result", () => {
+    const longEvidence = "The response names the failure and next step. ".repeat(20);
+    const coerced = coerceEvaluationOutput({
+      overallScore: 0.7,
+      dimensionScores: { clarity: 0.7 },
+      dimensionConfidence: { clarity: 0.6 },
+      supportingEvidence: [longEvidence],
+      detectedErrors: [],
+      suggestedCorrections: [],
+      positiveObservations: [],
+      learnerFeedback: "Usable practice response. ".repeat(80),
+    }) as {
+      supportingEvidence: string[];
+      learnerFeedback: string;
+    };
+
+    expect(coerced.supportingEvidence[0]?.length).toBeLessThanOrEqual(400);
+    expect(coerced.learnerFeedback.length).toBeLessThanOrEqual(1200);
+    expect(coerced.supportingEvidence[0]?.startsWith("The response names the failure")).toBe(true);
   });
 });
 

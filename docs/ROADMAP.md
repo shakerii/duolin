@@ -17,9 +17,9 @@ Cross-session sources of truth: `AGENTS.md`, `skills/*/SKILL.md`, `docs/PROJECT_
 
 ## Current milestone
 
-**Completed:** Phase 10 — Spaced repetition and notifications.
+**Completed:** Phase 11 — Exam preparation and learning goals.
 
-**Next:** Phase 11 — Exam preparation and learning goals.
+**Next:** Phase 12 — AI interview simulator.
 
 ---
 
@@ -428,12 +428,14 @@ In-app delivery is persisted. Email and web push currently use log adapters. Qui
 
 ### Goal framework
 
-- [ ] Versioned exam structures and rubrics
-- [ ] Goal-specific skills, objectives, activity types, time constraints
-- [ ] Custom goals and custom rubrics through the same architecture
-- [ ] Combine goals (example: IELTS speaking + software engineering scenario)
-- [ ] Goals dashboard with unofficial estimates
-- [ ] Do not claim official exam scores
+- [x] Versioned exam structures and rubrics
+- [x] Goal-specific skills, objectives, activity types, time constraints
+- [x] Custom goals and custom rubrics through the same architecture
+- [x] Combine goals (example: IELTS speaking + software engineering scenario)
+- [x] Goals dashboard with unofficial estimates
+- [x] Do not claim official exam scores
+
+Versioned `GoalFrameworkConfig` rows keep IELTS, TOEFL, PTE, and Cambridge scoring distinct. `/goals` shows unofficial practice estimates. Combined goals influence `recommend.v2`, generation context, and evaluation notes. See ADR 020.
 
 ---
 

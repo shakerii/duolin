@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { DIAGNOSTIC_ITEM_CATALOG } from "./diagnostic-items";
 import { PRACTICE_ITEM_CATALOG } from "./practice-items";
+import { GOAL_FRAMEWORK_CATALOG } from "./goal-frameworks";
 import { GOAL_CATALOG } from "./goals";
 import { LANGUAGE_CATALOG } from "./languages";
 import { SKILL_CATALOG } from "./skills";
@@ -26,6 +27,18 @@ describe("reference catalogs", () => {
     expect(GOAL_CATALOG.some((goal) => goal.slug === "software-engineering-communication")).toBe(
       true,
     );
+  });
+
+  it("keeps versioned exam frameworks distinct", () => {
+    const ielts = GOAL_FRAMEWORK_CATALOG.find((item) => item.frameworkKey === "ielts-academic");
+    const toefl = GOAL_FRAMEWORK_CATALOG.find((item) => item.frameworkKey === "toefl-ibt");
+    const pte = GOAL_FRAMEWORK_CATALOG.find((item) => item.frameworkKey === "pte-academic");
+
+    expect(ielts?.unofficialScoreMapping?.kind).toBe("ielts-band");
+    expect(toefl?.unofficialScoreMapping?.kind).toBe("toefl-total");
+    expect(pte?.unofficialScoreMapping?.kind).toBe("pte-score");
+    expect(ielts?.rubrics.SHORT_ANSWER.dimensions).not.toEqual(toefl?.rubrics.SHORT_ANSWER.dimensions);
+    expect(toefl?.rubrics.SHORT_ANSWER.dimensions).not.toEqual(pte?.rubrics.SHORT_ANSWER.dimensions);
   });
 
   it("includes RTL and LTR languages plus core topics", () => {

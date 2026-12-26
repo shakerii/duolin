@@ -149,10 +149,14 @@ export function LearnerDashboard() {
                 <li key={goal.id} className="text-sm">
                   <span className="font-medium">{goal.name}</span>
                   <p className="text-muted-foreground">
-                    {goal.estimatedAbility == null
-                      ? "No skill estimates linked to this goal yet."
-                      : `Working estimate ${goal.estimatedAbility.toFixed(0)} across ${goal.assessedSkillCount} assessed skills.`}
-                    {goal.category === "EXAM" ? " Exam figures here are unofficial." : ""}
+                    {goal.unofficialEstimate
+                      ? `${goal.unofficialEstimate.value} ${goal.unofficialEstimate.unitLabel}. ${goal.unofficialDisclaimer}`
+                      : goal.estimatedAbility == null
+                        ? "No skill estimates linked to this goal yet."
+                        : `Working estimate ${goal.estimatedAbility.toFixed(0)} across ${goal.assessedSkillCount} assessed skills.`}
+                    {goal.category === "EXAM" && !goal.unofficialEstimate
+                      ? " Exam figures here are unofficial."
+                      : ""}
                   </p>
                 </li>
               ))}

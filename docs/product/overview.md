@@ -43,4 +43,4 @@ After foundation and schema:
 5. Receive evaluation and a teaching explanation
 6. See skill state change
 
-Card practice with structured evaluation, evidence-backed weakness detection, explainable recommendations, post-evaluation teaching explanations, spaced-repetition schedules, and reminder delivery are in place. Interview, audio, and full exam simulations come later.
+Card practice with structured evaluation, evidence-backed weakness detection, explainable recommendations, post-evaluation teaching explanations, spaced-repetition schedules, reminder delivery, and versioned unofficial exam-goal estimates are in place. Interview, audio, and full timed exam simulations come later.

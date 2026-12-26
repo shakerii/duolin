@@ -11,7 +11,7 @@ import { DomainError } from "@/server/modules/errors";
 import { evaluateFillInTheBlank, evaluateMultipleChoice } from "./closed";
 import type { PracticeEvaluationResult } from "./contract";
 import { evaluateShortAnswer } from "./open";
-import { selectRubric } from "./rubrics";
+import { selectRubric, type RubricGoalFramework } from "./rubrics";
 
 export type EvaluatePracticeInput = {
   prisma: PrismaClient;
@@ -28,6 +28,7 @@ export type EvaluatePracticeInput = {
   skillSlugs: string[];
   objectives: Array<{ id: string; slug: string; title: string }>;
   goalCategories: GoalCategory[];
+  frameworks?: RubricGoalFramework[];
 };
 
 export async function evaluatePracticeAnswer(
@@ -50,6 +51,7 @@ export async function evaluatePracticeAnswer(
     skillSlugs: input.skillSlugs,
     objectiveTitles: input.objectives.map((objective) => objective.title),
     goalCategories: input.goalCategories,
+    frameworks: input.frameworks,
   });
   const suggestedNextObjectiveId = input.objectives[0]?.id ?? null;
   const objectiveSlugById = new Map(input.objectives.map((objective) => [objective.id, objective.slug]));

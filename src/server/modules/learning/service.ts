@@ -12,6 +12,7 @@ import {
 } from "@/server/modules/content/card-types";
 import { DomainError } from "@/server/modules/errors";
 import { evaluatePracticeAnswer } from "@/server/modules/evaluation/evaluate";
+import { listActiveGoalFrameworks } from "@/server/modules/goals/frameworks";
 import { requirePrimaryTargetLanguage } from "@/server/modules/languages/service";
 import {
   buildAttemptEvidenceContext,
@@ -205,6 +206,7 @@ async function evaluateSubmittedAttempt(userId: string, attemptId: string, deps:
     where: { userId, languageId: attempt.languageId },
     include: { goal: { select: { category: true } } },
   });
+  const frameworks = await listActiveGoalFrameworks(userId, attempt.languageId, prisma);
 
   const evaluation = await evaluatePracticeAnswer({
     prisma,
@@ -221,6 +223,7 @@ async function evaluateSubmittedAttempt(userId: string, attemptId: string, deps:
     skillSlugs: attempt.card.cardSkills.map((row) => row.skill.slug),
     objectives: attempt.card.cardObjectives.map((row) => row.objective),
     goalCategories: goals.map((row) => row.goal.category) as GoalCategory[],
+    frameworks,
   });
 
   const submittedAt = attempt.submittedAt ?? new Date();
@@ -257,6 +260,8 @@ async function evaluateSubmittedAttempt(userId: string, attemptId: string, deps:
         rubricVersion: evaluation.rubricVersion,
         evaluationLogicVersion: evaluation.evaluationLogicVersion,
         unofficialExamScore: evaluation.unofficialExamScore,
+        goalFrameworkConfigId: evaluation.frameworkConfigId,
+        appliedGoalIds: evaluation.appliedGoalIds,
       },
     });
 
@@ -460,6 +465,7 @@ function toPublicEvaluation(
     unofficialExamScore: boolean;
     evaluatorKind: string;
     rubricVersion: string;
+    appliedGoalIds?: Prisma.JsonValue;
     supportingEvidence?: Prisma.JsonValue;
   },
   explanation: string | null,
@@ -474,8 +480,12 @@ function toPublicEvaluation(
     positiveObservations: saved.positiveObservations,
     learnerFeedback: saved.learnerFeedback,
     unofficialExamScore: saved.unofficialExamScore,
+    unofficialDisclaimer: saved.unofficialExamScore
+      ? "Any exam-related score here is unofficial practice feedback, not an official exam result."
+      : null,
     evaluatorKind: saved.evaluatorKind,
     rubricVersion: saved.rubricVersion,
+    appliedGoalIds: asJsonStringList(saved.appliedGoalIds ?? []),
     cardExplanation: explanation,
     supportingEvidence: saved.supportingEvidence ?? [],
   };
@@ -549,6 +559,7 @@ function toSubmitResult(
     unofficialExamScore: boolean;
     evaluatorKind: string;
     rubricVersion: string;
+    appliedGoalIds?: Prisma.JsonValue;
     supportingEvidence?: Prisma.JsonValue;
   },
 ) {

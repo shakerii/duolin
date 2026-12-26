@@ -1,4 +1,5 @@
-import type { PrismaClient } from "@/generated/prisma/client";
+import { Prisma, type PrismaClient } from "@/generated/prisma/client";
+import { GOAL_FRAMEWORK_CATALOG } from "./goal-frameworks";
 import { GOAL_CATALOG } from "./goals";
 import { LANGUAGE_CATALOG } from "./languages";
 import { seedDiagnosticCards } from "./seed-diagnostic-cards";
@@ -14,6 +15,7 @@ export type SeedCounts = {
   goals: number;
   topics: number;
   goalSkills: number;
+  goalFrameworks: number;
   diagnosticCards: number;
   practiceCards: number;
 };
@@ -167,6 +169,52 @@ export async function seedReferenceData(prisma: PrismaClient): Promise<SeedCount
     }
   }
 
+  for (const framework of GOAL_FRAMEWORK_CATALOG) {
+    const goalId = goalIdBySlug.get(framework.goalSlug);
+    if (!goalId) {
+      throw new Error(`Missing goal ${framework.goalSlug} for framework ${framework.slug}`);
+    }
+
+    await prisma.goalFrameworkConfig.upsert({
+      where: { slug: framework.slug },
+      update: {
+        goalId,
+        frameworkKey: framework.frameworkKey,
+        version: framework.version,
+        title: framework.title,
+        sourceNotes: framework.sourceNotes,
+        sections: framework.sections as unknown as Prisma.InputJsonValue,
+        skillSlugs: [...framework.skillSlugs] as Prisma.InputJsonValue,
+        objectiveSlugs: [...framework.objectiveSlugs] as Prisma.InputJsonValue,
+        activityTypes: [...framework.activityTypes] as Prisma.InputJsonValue,
+        timeConstraints: framework.timeConstraints as unknown as Prisma.InputJsonValue,
+        rubrics: framework.rubrics as unknown as Prisma.InputJsonValue,
+        unofficialScoreMapping: framework.unofficialScoreMapping
+          ? (framework.unofficialScoreMapping as unknown as Prisma.InputJsonValue)
+          : Prisma.JsonNull,
+        status: "ACTIVE",
+      },
+      create: {
+        goalId,
+        frameworkKey: framework.frameworkKey,
+        version: framework.version,
+        slug: framework.slug,
+        title: framework.title,
+        sourceNotes: framework.sourceNotes,
+        sections: framework.sections as unknown as Prisma.InputJsonValue,
+        skillSlugs: [...framework.skillSlugs] as Prisma.InputJsonValue,
+        objectiveSlugs: [...framework.objectiveSlugs] as Prisma.InputJsonValue,
+        activityTypes: [...framework.activityTypes] as Prisma.InputJsonValue,
+        timeConstraints: framework.timeConstraints as unknown as Prisma.InputJsonValue,
+        rubrics: framework.rubrics as unknown as Prisma.InputJsonValue,
+        unofficialScoreMapping: framework.unofficialScoreMapping
+          ? (framework.unofficialScoreMapping as unknown as Prisma.InputJsonValue)
+          : Prisma.JsonNull,
+        status: "ACTIVE",
+      },
+    });
+  }
+
   for (const topic of TOPIC_CATALOG) {
     await prisma.topic.upsert({
       where: { slug: topic.slug },
@@ -187,7 +235,7 @@ export async function seedReferenceData(prisma: PrismaClient): Promise<SeedCount
   const diagnosticCards = await seedDiagnosticCards(prisma);
   const practiceCards = await seedPracticeCards(prisma);
 
-  const [languageCount, skillCount, objectiveCount, goalCount, topicCount, goalSkillCount] =
+  const [languageCount, skillCount, objectiveCount, goalCount, topicCount, goalSkillCount, frameworkCount] =
     await Promise.all([
       prisma.language.count(),
       prisma.skill.count(),
@@ -195,6 +243,7 @@ export async function seedReferenceData(prisma: PrismaClient): Promise<SeedCount
       prisma.learningGoal.count({ where: { isCustom: false } }),
       prisma.topic.count({ where: { isCustom: false } }),
       prisma.goalSkill.count(),
+      prisma.goalFrameworkConfig.count({ where: { goal: { isCustom: false } } }),
     ]);
 
   return {
@@ -204,6 +253,7 @@ export async function seedReferenceData(prisma: PrismaClient): Promise<SeedCount
     goals: goalCount,
     topics: topicCount,
     goalSkills: goalSkillCount,
+    goalFrameworks: frameworkCount,
     diagnosticCards,
     practiceCards,
   };

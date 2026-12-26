@@ -10,7 +10,7 @@ Duolin is a new adaptive language-learning platform. The repository started empt
 
 ## What has been implemented
 
-- Project knowledge system: `AGENTS.md`, `docs/ROADMAP.md`, `skills/*/SKILL.md`, ADRs 001–019
+- Project knowledge system: `AGENTS.md`, `docs/ROADMAP.md`, `skills/*/SKILL.md`, ADRs 001–020
 - Supporting docs under `docs/product`, `docs/ai`, `docs/database`, `docs/api`
 - Runnable foundation:
   - Next.js App Router shell (landing, dashboard, unavailable feature pages)
@@ -23,7 +23,7 @@ Duolin is a new adaptive language-learning platform. The repository started empt
   - Playwright specs wired to system Chrome
 - Phase 2 domain persistence:
   - Full learner-intelligence schema, FKs, indexes, uniqueness, and numeric checks
-  - Idempotent seed for 14 languages, 40 skills, 10 objectives, 14 goals, 15 topics
+  - Idempotent seed for 14 languages, 40 skills, 10 objectives, 14 goals, 14 goal frameworks, 15 topics
   - Pagination and transaction helpers
   - Catalog and seed tests
 - Phase 3 authentication and onboarding shell:
@@ -56,7 +56,7 @@ Duolin is a new adaptive language-learning platform. The repository started empt
 - Phase 6 card execution and evaluation:
   - Learn UI with a renderer registry for multiple choice, fill in the blank, and short answer
   - Public practice payloads omit expected answers
-  - Closed types scored deterministically; short answers evaluated by a versioned LLM prompt, coerced, then Zod-validated
+  - Closed types scored deterministically; short answers evaluated by a versioned LLM prompt, coerced, then Zod-validated. Coercion also clips oversized evidence and feedback to the contract limits so live-model drift does not fail the whole evaluation.
   - Raw answers, evaluations, evaluator versions, and `PRACTICE_ATTEMPT` evidence persisted
   - Skill estimates updated through the existing skills-module path; attempt score stays distinct
   - Seeded practice bank: 3 approved practice cards per catalog language
@@ -89,10 +89,17 @@ Duolin is a new adaptive language-learning platform. The repository started empt
   - In-app inbox plus log adapters for email and web push
   - BullMQ delivery with retries, unique idempotency keys, and a worker sweep
   - Learn shows the next review and can request a reminder; Settings stores reminder preferences
+- Phase 11 exam preparation and learning goals:
+  - Versioned `GoalFrameworkConfig` rows for catalog and custom goals
+  - Distinct IELTS, TOEFL, PTE, and Cambridge structures, rubrics, and unofficial mappings
+  - Concurrent goals influence recommendation, generation, evaluation notes, and feedback
+  - Custom goals and custom rubrics use the same versioned architecture
+  - `/goals` shows skill coverage, weaknesses, recent practice, and unofficial estimates
+  - Exam figures are labeled unofficial practice estimates
 
 Not implemented yet:
 
-- Exams, interviews, audio
+- Interviews, audio
 - Production deployment
 - Live email and web-push vendors
 - AI usage logging on later interview and related operations
@@ -114,6 +121,7 @@ Do not treat foundation scaffolding, unused tables, or the diagnostic seed bank 
 - Phase 8 deterministic recommendation; `/dashboard` shows today’s card (ADR 017)
 - Phase 9 teaching after evaluation; `/learn` offers an optional explanation (ADR 018)
 - Phase 10 spaced repetition and notifications; dashboard due reviews and Settings reminders (ADR 019)
+- Phase 11 versioned goal and exam frameworks; `/goals` unofficial estimates (ADR 020)
 
 See `AGENTS.md` for folder and dependency rules.
 
@@ -122,7 +130,7 @@ See `AGENTS.md` for folder and dependency rules.
 Migrated:
 
 - Identity: `User`, `Session`, `Account`, `Verification`
-- Preferences: `LearnerProfile` (includes `onboardingStep` and `onboardingCompletedAt`), `Language`, `UserLanguage`, `LearningGoal`, `UserLearningGoal`, `GoalSkill`, `Topic`, `UserTopicPreference`
+- Preferences: `LearnerProfile` (includes `onboardingStep` and `onboardingCompletedAt`), `Language`, `UserLanguage`, `LearningGoal`, `UserLearningGoal`, `GoalSkill`, `GoalFrameworkConfig`, `Topic`, `UserTopicPreference`
 - Taxonomy: `Skill`, `LearningObjective`
 - Content: `Card`, `CardSkill`, `CardTopic`, `CardGoal`, `CardObjective`
 - Practice: `DiagnosticSession` (`currentIndex`, `itemLimit`, `plan`), `CardAttempt`, `Evaluation`
@@ -163,6 +171,7 @@ See `docs/database/schema.md`.
 - Learners receive an explainable next-card recommendation and a dashboard summary of weaknesses, improving skills, due reviews, activity, and goals
 - Learners can request a concept explanation after evaluation, switch explanation depth or language, and complete a short understanding check
 - Learners receive versioned review schedules after practice, due-review reminders that respect preferences, and an in-app notification inbox
+- Learners can keep concurrent goals, inspect unofficial exam estimates, and use custom goal rubrics through the same versioned framework architecture
 
 ## Current blockers
 
@@ -171,10 +180,10 @@ See `docs/database/schema.md`.
 
 ## Next recommended tasks
 
-1. Phase 11: exam preparation and learning goals
-2. Phase 12: AI interview simulator
+1. Phase 12: AI interview simulator
+2. Phase 13: speaking, listening, TTS, and STT
 
-Follow `docs/ROADMAP.md`. Do not skip to interview, exam, or audio features.
+Follow `docs/ROADMAP.md`. Do not skip to audio features before interview text mode unless a later instruction says otherwise.
 
 List/query APIs in later phases must paginate and must use transactions for multi-step learner-state writes.
 
@@ -206,7 +215,9 @@ List/query APIs in later phases must paginate and must use transactions for mult
 - Generation currently supports multiple choice, fill in the blank, and short answer
 - Mock generation produces deterministic English placeholder cards
 - Short-answer evaluation currently runs inline on submit
-- Goal progress on the dashboard is an average of linked skill estimates, not an exam band
+- Goal progress uses linked skill estimates; exam goals map that average to an unofficial practice figure, not an official band or score
+- Exam time limits are stored on framework configs; practice cards are not yet full timed exam papers
+- Listening and speaking exam sections still lack audio scoring
 
 ## Invariants
 

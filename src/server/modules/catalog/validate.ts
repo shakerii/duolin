@@ -1,10 +1,11 @@
+import { GOAL_FRAMEWORK_CATALOG } from "./goal-frameworks";
 import { GOAL_CATALOG } from "./goals";
 import { LANGUAGE_CATALOG } from "./languages";
 import { OBJECTIVE_CATALOG, SKILL_CATALOG } from "./skills";
 import { TOPIC_CATALOG } from "./topics";
 
 export type CatalogIssue = {
-  catalog: "languages" | "skills" | "objectives" | "goals" | "topics";
+  catalog: "languages" | "skills" | "objectives" | "goals" | "topics" | "frameworks";
   message: string;
 };
 
@@ -98,6 +99,86 @@ export function validateReferenceCatalogs(): CatalogIssue[] {
 
   for (const slug of uniqueValues(TOPIC_CATALOG.map((item) => item.slug))) {
     issues.push({ catalog: "topics", message: `Duplicate topic slug: ${slug}` });
+  }
+
+  const goalSlugs = new Set(GOAL_CATALOG.map((item) => item.slug));
+  const objectiveSlugs = new Set(OBJECTIVE_CATALOG.map((item) => item.slug));
+
+  for (const slug of uniqueValues(GOAL_FRAMEWORK_CATALOG.map((item) => item.slug))) {
+    issues.push({ catalog: "frameworks", message: `Duplicate framework slug: ${slug}` });
+  }
+
+  for (const goal of GOAL_CATALOG) {
+    if (!GOAL_FRAMEWORK_CATALOG.some((framework) => framework.goalSlug === goal.slug)) {
+      issues.push({
+        catalog: "frameworks",
+        message: `Goal ${goal.slug} is missing a versioned framework`,
+      });
+    }
+  }
+
+  for (const framework of GOAL_FRAMEWORK_CATALOG) {
+    if (!goalSlugs.has(framework.goalSlug)) {
+      issues.push({
+        catalog: "frameworks",
+        message: `Framework ${framework.slug} references missing goal ${framework.goalSlug}`,
+      });
+    }
+    if (framework.version < 1) {
+      issues.push({
+        catalog: "frameworks",
+        message: `Framework ${framework.slug} must use a positive version`,
+      });
+    }
+    for (const skillSlug of framework.skillSlugs) {
+      if (!skillSlugs.has(skillSlug)) {
+        issues.push({
+          catalog: "frameworks",
+          message: `Framework ${framework.slug} references missing skill ${skillSlug}`,
+        });
+      }
+    }
+    for (const section of framework.sections) {
+      for (const skillSlug of section.skillSlugs) {
+        if (!skillSlugs.has(skillSlug)) {
+          issues.push({
+            catalog: "frameworks",
+            message: `Framework ${framework.slug} section ${section.slug} references missing skill ${skillSlug}`,
+          });
+        }
+      }
+    }
+    for (const objectiveSlug of framework.objectiveSlugs) {
+      if (!objectiveSlugs.has(objectiveSlug)) {
+        issues.push({
+          catalog: "frameworks",
+          message: `Framework ${framework.slug} references missing objective ${objectiveSlug}`,
+        });
+      }
+    }
+  }
+
+  const examKinds = GOAL_FRAMEWORK_CATALOG.filter((item) => item.unofficialScoreMapping).map(
+    (item) => `${item.frameworkKey}:${item.unofficialScoreMapping?.kind}:${item.unofficialScoreMapping?.max}`,
+  );
+  const ielts = GOAL_FRAMEWORK_CATALOG.find((item) => item.frameworkKey === "ielts-academic");
+  const toefl = GOAL_FRAMEWORK_CATALOG.find((item) => item.frameworkKey === "toefl-ibt");
+  const pte = GOAL_FRAMEWORK_CATALOG.find((item) => item.frameworkKey === "pte-academic");
+  if (
+    ielts?.unofficialScoreMapping?.kind === toefl?.unofficialScoreMapping?.kind ||
+    ielts?.unofficialScoreMapping?.kind === pte?.unofficialScoreMapping?.kind ||
+    toefl?.unofficialScoreMapping?.kind === pte?.unofficialScoreMapping?.kind
+  ) {
+    issues.push({
+      catalog: "frameworks",
+      message: "IELTS, TOEFL, and PTE must not share a scoring assumption",
+    });
+  }
+  if (new Set(examKinds).size !== examKinds.length) {
+    issues.push({
+      catalog: "frameworks",
+      message: "Exam unofficial score mappings must stay distinct",
+    });
   }
 
   return issues;

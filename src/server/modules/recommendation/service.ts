@@ -165,8 +165,12 @@ async function isReusableRecommendation(
     cardId: string | null;
     needsGeneration: boolean;
     createdAt: Date;
+    rankingVersion: string;
   },
 ) {
+  if (existing.rankingVersion !== RECOMMENDATION_VERSION) {
+    return false;
+  }
   if (existing.needsGeneration) {
     const decision = await computeDecision(prisma, userId, existing.languageId);
     if (decision.card?.id !== existing.cardId || decision.needsGeneration !== existing.needsGeneration) {
@@ -361,6 +365,7 @@ function toCreateData(
           topicId: decision.targetTopicId,
           objectiveId: decision.targetObjectiveId,
           goalId: decision.targetGoalId,
+          goalIds: decision.targetGoalIds,
           difficulty: decision.targetDifficulty,
           cardType: "MULTIPLE_CHOICE",
           batchSize: 3,
@@ -408,6 +413,9 @@ function parseGenerationRequest(value: Prisma.JsonValue, languageId: string) {
   const topicId = typeof record.topicId === "string" ? record.topicId : undefined;
   const objectiveId = typeof record.objectiveId === "string" ? record.objectiveId : undefined;
   const goalId = typeof record.goalId === "string" ? record.goalId : undefined;
+  const goalIds = Array.isArray(record.goalIds)
+    ? record.goalIds.filter((value): value is string => typeof value === "string")
+    : undefined;
   const difficulty = typeof record.difficulty === "number" ? record.difficulty : 4;
   return {
     languageId,
@@ -416,6 +424,7 @@ function parseGenerationRequest(value: Prisma.JsonValue, languageId: string) {
     topicId,
     objectiveId,
     goalId,
+    goalIds,
     difficulty: Math.min(10, Math.max(0, Math.round(difficulty))),
     batchSize: 3,
     minCandidates: 1,

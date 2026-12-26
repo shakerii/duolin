@@ -1,5 +1,7 @@
 import type { PrismaClient } from "@/generated/prisma/client";
 import { getPrisma } from "@/server/db/client";
+import { listActiveGoalFrameworks } from "@/server/modules/goals/frameworks";
+import { mapAbilityToUnofficialEstimate, skillAverage } from "@/server/modules/goals/scoring";
 import { listUserGoals } from "@/server/modules/goals/service";
 import { listLearnerSkillStates } from "@/server/modules/skills/service";
 import { listWeaknesses } from "@/server/modules/weaknesses/service";
@@ -74,6 +76,8 @@ async function listRecentActivity(prisma: PrismaClient, userId: string, language
 
 async function summarizeGoalProgress(prisma: PrismaClient, userId: string, languageId: string) {
   const goals = await listUserGoals(userId, { languageId, take: 8 });
+  const frameworks = await listActiveGoalFrameworks(userId, languageId, prisma);
+  const frameworkByGoal = new Map(frameworks.map((framework) => [framework.goalId, framework]));
   const goalIds = goals.items.map((item) => item.goalId);
   const links =
     goalIds.length === 0
@@ -97,8 +101,10 @@ async function summarizeGoalProgress(prisma: PrismaClient, userId: string, langu
     const estimates = skillIdsForGoal
       .map((skillId) => stateBySkill.get(skillId)?.estimatedAbility)
       .filter((value): value is number => typeof value === "number");
-    const average =
-      estimates.length === 0 ? null : estimates.reduce((sum, value) => sum + value, 0) / estimates.length;
+    const average = skillAverage(estimates);
+    const mapping = frameworkByGoal.get(item.goalId)?.unofficialScoreMapping ?? null;
+    const unofficialEstimate =
+      average != null && mapping ? mapAbilityToUnofficialEstimate(mapping, average) : null;
 
     return {
       id: item.id,
@@ -107,6 +113,8 @@ async function summarizeGoalProgress(prisma: PrismaClient, userId: string, langu
       estimatedAbility: average,
       assessedSkillCount: estimates.length,
       linkedSkillCount: skillIdsForGoal.length,
+      unofficialEstimate,
+      unofficialDisclaimer: unofficialEstimate?.disclaimer ?? null,
     };
   });
 }

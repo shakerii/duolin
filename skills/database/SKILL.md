@@ -21,7 +21,7 @@ Read this before changing `prisma/schema.prisma`, writing migrations, seeds, or 
 Core aggregates:
 
 - Identity: `User`, Better Auth session/account tables
-- Preferences: `LearnerProfile` (`onboardingStep`, `onboardingCompletedAt`), `Language`, `UserLanguage`, `LearningGoal`, `UserLearningGoal`, `GoalSkill`, `Topic`, `UserTopicPreference`
+- Preferences: `LearnerProfile` (`onboardingStep`, `onboardingCompletedAt`), `Language`, `UserLanguage`, `LearningGoal`, `UserLearningGoal`, `GoalSkill`, `GoalFrameworkConfig`, `Topic`, `UserTopicPreference`
 - Taxonomy: `Skill`, `LearningObjective` (parent/child). Global objectives use `languageCode = "*"` because PostgreSQL unique indexes treat `NULL` as distinct
 - Content: `Card`, `CardSkill`, `CardTopic`, `CardGoal`, `CardObjective`
 - Practice: `DiagnosticSession`, `CardAttempt`, `Evaluation`, `TeachingSession`, `TeachingExplanation`, `TeachingPracticeCheck`

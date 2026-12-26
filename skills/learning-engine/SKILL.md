@@ -153,7 +153,7 @@ Start with a broad estimate. Refine through normal practice.
 
 Phase 6 practice notes:
 
-- Learn resumes an open `PRACTICE` attempt or starts the active `recommend.v1` card unless the learner opened a specific Explore card. Cards generated without a skill filter may lack skill links; Explore can still open them by id.
+- Learn resumes an open `PRACTICE` attempt or starts the active `recommend.v2` card unless the learner opened a specific Explore card. Cards generated without a skill filter may lack skill links; Explore can still open them by id.
 - After a validated evaluation, write `PRACTICE_ATTEMPT` evidence and update skill state through the existing skills path. Then run detector `weakness-detect.v1` and `srs.v1` review scheduling.
 - Keep attempt score, skill estimate, and review priority distinct on the Learn UI.
 
@@ -167,7 +167,7 @@ Phase 7 weakness notes:
 
 Phase 8 recommendation notes:
 
-- `LearningRecommendationService` lives in `src/server/modules/recommendation/`. Ranking `recommend.v1` is deterministic and does not call an LLM.
+- `LearningRecommendationService` lives in `src/server/modules/recommendation/`. Ranking `recommend.v2` is deterministic and does not call an LLM. Combined active goals add a ranking bonus when one card serves more than one goal.
 - Persist the reason, expected benefit, ranking factors, and version on `LearningRecommendation`.
 - Reuse approved library cards first. Set `needsGeneration` when no candidate covers the target skill.
 - Manual Explore choices persist a `MANUAL` reason. Recommendations never lock a skill or topic.
@@ -186,6 +186,12 @@ Phase 10 review notes:
 - After practice evaluation, write `UserCardState` and `ReviewSchedule` with algorithm version `srs.v1`.
 - Map recall quality from score, hints, and assistance. Teaching checks and diagnostic attempts do not create schedules.
 - Suspended cards stay out of due-review lists and recommendation ranking.
+
+Phase 11 goal notes:
+
+- Versioned frameworks live on `GoalFrameworkConfig`. Evaluation loads the matching exam rubric when card skills overlap an active exam goal.
+- Unofficial exam estimates are derived from linked skill estimates and labeled as unofficial.
+- Custom goals store versioned rubrics through the same framework table.
 
 Phase 4 diagnostic notes:
 

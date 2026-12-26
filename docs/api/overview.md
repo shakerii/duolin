@@ -45,7 +45,7 @@ tRPC:
 - `user.advanceWelcome` — moves a new user from the welcome step to languages
 - `user.profile` — learner profile summary for the session user
 - `language.list` / `language.preferences` / `language.savePreferences`
-- `goal.catalog` / `goal.mine` / `goal.save` / `goal.createCustom`
+- `goal.catalog` / `goal.mine` / `goal.save` / `goal.createCustom` / `goal.dashboard` / `goal.saveCustomRubric` / `goal.update`
 - `topic.catalog` / `topic.mine` / `topic.save` / `topic.createCustom`
 - `skill.taxonomy` / `skill.objectives` / `skill.states`
 - `assessment.status` / `assessment.startOrResume` / `assessment.submit`

@@ -4,6 +4,11 @@ export {
   type GoalSeed,
 } from "./goals";
 export {
+  GOAL_FRAMEWORK_CATALOG,
+  getCatalogFrameworkByGoalSlug,
+  type GoalFrameworkSeed,
+} from "./goal-frameworks";
+export {
   OBJECTIVE_CATALOG,
   SKILL_CATALOG,
   type ObjectiveSeed,

@@ -1,4 +1,5 @@
 import type { CardType, GoalCategory } from "@/generated/prisma/client";
+import type { ActiveGoalFramework } from "@/server/modules/goals/frameworks";
 import {
   FILL_IN_THE_BLANK_RUBRIC_VERSION,
   MULTIPLE_CHOICE_RUBRIC_VERSION,
@@ -42,12 +43,27 @@ const SKILL_DIMENSIONS: Record<string, RubricDimension> = {
   "writing.task-achievement": { id: "task-achievement", label: "Task achievement" },
 };
 
+export type RubricGoalFramework = Pick<
+  ActiveGoalFramework,
+  | "configId"
+  | "goalId"
+  | "goalName"
+  | "category"
+  | "priority"
+  | "slug"
+  | "skillSlugs"
+  | "rubrics"
+  | "unofficialScoreMapping"
+  | "isCustom"
+>;
+
 export function selectRubric(input: {
   cardType: CardType;
   cardRubric: unknown;
   skillSlugs: string[];
   objectiveTitles: string[];
   goalCategories: GoalCategory[];
+  frameworks?: RubricGoalFramework[];
 }): SelectedRubric {
   if (
     input.cardType !== "MULTIPLE_CHOICE" &&
@@ -58,26 +74,45 @@ export function selectRubric(input: {
   }
 
   const blocked = new Set<string>(UNASSESSABLE_BY_CARD_TYPE[input.cardType]);
+  const matching = matchingFrameworks(input.frameworks ?? [], input.skillSlugs);
+  const appliedGoalIds = matching.map((framework) => framework.goalId);
+  const examFramework = matching
+    .filter((framework) => framework.category === "EXAM" && framework.unofficialScoreMapping)
+    .sort((left, right) => right.priority - left.priority)[0];
+  const customFramework = matching
+    .filter((framework) => framework.isCustom)
+    .sort((left, right) => right.priority - left.priority)[0];
+
   const dimensions = new Map<string, RubricDimension>();
+  const selectedFramework = examFramework ?? (customFramework && input.cardType === "SHORT_ANSWER" ? customFramework : null);
 
-  for (const dimension of DEFAULT_DIMENSIONS[input.cardType]) {
-    dimensions.set(dimension.id, dimension);
-  }
-
-  if (input.cardType !== "MULTIPLE_CHOICE") {
-    for (const slug of input.skillSlugs) {
-      const extra = SKILL_DIMENSIONS[slug];
-      if (extra && !blocked.has(extra.id)) {
-        dimensions.set(extra.id, extra);
+  if (selectedFramework) {
+    for (const id of selectedFramework.rubrics[input.cardType].dimensions) {
+      const normalized = normalizeDimensionId(id);
+      if (!blocked.has(normalized) && isAllowedDimension(input.cardType, normalized, Boolean(examFramework || customFramework))) {
+        dimensions.set(normalized, { id: normalized, label: humanizeDimension(normalized) });
       }
     }
-  }
+  } else {
+    for (const dimension of DEFAULT_DIMENSIONS[input.cardType]) {
+      dimensions.set(dimension.id, dimension);
+    }
 
-  const cardDimensions = readCardDimensions(input.cardRubric);
-  if (cardDimensions.length > 0) {
-    for (const id of cardDimensions) {
-      if (!blocked.has(id) && isAllowedDimension(input.cardType, id)) {
-        dimensions.set(id, { id, label: humanizeDimension(id) });
+    if (input.cardType !== "MULTIPLE_CHOICE") {
+      for (const slug of input.skillSlugs) {
+        const extra = SKILL_DIMENSIONS[slug];
+        if (extra && !blocked.has(extra.id)) {
+          dimensions.set(extra.id, extra);
+        }
+      }
+    }
+
+    const cardDimensions = readCardDimensions(input.cardRubric);
+    if (cardDimensions.length > 0) {
+      for (const id of cardDimensions) {
+        if (!blocked.has(id) && isAllowedDimension(input.cardType, id, false)) {
+          dimensions.set(id, { id, label: humanizeDimension(id) });
+        }
       }
     }
   }
@@ -86,19 +121,61 @@ export function selectRubric(input: {
     dimensions.delete(id);
   }
 
+  if (dimensions.size === 0) {
+    for (const dimension of DEFAULT_DIMENSIONS[input.cardType]) {
+      dimensions.set(dimension.id, dimension);
+    }
+  }
+
+  const combinedGoalNote =
+    matching.length > 1
+      ? `Active goals: ${matching.map((framework) => framework.goalName).join("; ")}.`
+      : matching[0]
+        ? `Active goal: ${matching[0].goalName}.`
+        : null;
+
   const notes = [
-    readCardNotes(input.cardRubric),
+    selectedFramework ? selectedFramework.rubrics[input.cardType].notes : readCardNotes(input.cardRubric),
     input.objectiveTitles.length > 0 ? `Objectives: ${input.objectiveTitles.join("; ")}` : null,
+    combinedGoalNote,
+    examFramework?.unofficialScoreMapping?.disclaimer ?? null,
   ]
     .filter((value): value is string => Boolean(value))
     .join(" ");
 
+  const unofficialExamScore = Boolean(examFramework) || input.goalCategories.includes("EXAM");
+
   return {
-    version: rubricVersionFor(input.cardType),
+    version: selectedFramework
+      ? `${selectedFramework.slug}.${cardTypeVersionSuffix(input.cardType)}`
+      : rubricVersionFor(input.cardType),
     dimensions: [...dimensions.values()],
     notes: notes || defaultNotes(input.cardType),
-    unofficialExamScore: input.goalCategories.includes("EXAM"),
+    unofficialExamScore,
+    frameworkConfigId: selectedFramework?.configId ?? examFramework?.configId ?? null,
+    appliedGoalIds,
+    unofficialDisclaimer: examFramework?.unofficialScoreMapping?.disclaimer ?? (unofficialExamScore
+      ? "Any exam-related score here is unofficial practice feedback."
+      : null),
   };
+}
+
+function matchingFrameworks(frameworks: RubricGoalFramework[], skillSlugs: string[]): RubricGoalFramework[] {
+  if (frameworks.length === 0) {
+    return [];
+  }
+  return frameworks.filter((framework) => {
+    if (framework.skillSlugs.length === 0 || skillSlugs.length === 0) {
+      return true;
+    }
+    return framework.skillSlugs.some(
+      (frameworkSkill) =>
+        skillSlugs.includes(frameworkSkill) ||
+        skillSlugs.some(
+          (cardSkill) => cardSkill.startsWith(`${frameworkSkill}.`) || frameworkSkill.startsWith(`${cardSkill}.`),
+        ),
+    );
+  });
 }
 
 function rubricVersionFor(cardType: "MULTIPLE_CHOICE" | "FILL_IN_THE_BLANK" | "SHORT_ANSWER"): string {
@@ -109,6 +186,16 @@ function rubricVersionFor(cardType: "MULTIPLE_CHOICE" | "FILL_IN_THE_BLANK" | "S
     return FILL_IN_THE_BLANK_RUBRIC_VERSION;
   }
   return SHORT_ANSWER_RUBRIC_VERSION;
+}
+
+function cardTypeVersionSuffix(cardType: "MULTIPLE_CHOICE" | "FILL_IN_THE_BLANK" | "SHORT_ANSWER"): string {
+  if (cardType === "MULTIPLE_CHOICE") {
+    return "multiple-choice";
+  }
+  if (cardType === "FILL_IN_THE_BLANK") {
+    return "fill-in-the-blank";
+  }
+  return "short-answer";
 }
 
 function defaultNotes(cardType: "MULTIPLE_CHOICE" | "FILL_IN_THE_BLANK" | "SHORT_ANSWER"): string {
@@ -131,7 +218,7 @@ function readCardDimensions(cardRubric: unknown): string[] {
   }
   return dimensions
     .filter((value): value is string => typeof value === "string")
-    .map((value) => value.trim().toLowerCase().replaceAll(" ", "-"))
+    .map((value) => normalizeDimensionId(value))
     .filter(Boolean);
 }
 
@@ -146,14 +233,22 @@ function readCardNotes(cardRubric: unknown): string | null {
 function isAllowedDimension(
   cardType: "MULTIPLE_CHOICE" | "FILL_IN_THE_BLANK" | "SHORT_ANSWER",
   id: string,
+  frameworkSelected: boolean,
 ): boolean {
   if (cardType === "MULTIPLE_CHOICE") {
     return id === "recognition" || id === "accuracy";
+  }
+  if (frameworkSelected) {
+    return true;
   }
   if (cardType === "FILL_IN_THE_BLANK") {
     return ["accuracy", "form-control", "grammar", "vocabulary"].includes(id);
   }
   return ["task-achievement", "clarity", "grammar", "vocabulary"].includes(id);
+}
+
+function normalizeDimensionId(id: string): string {
+  return id.trim().toLowerCase().replaceAll(" ", "-");
 }
 
 function humanizeDimension(id: string): string {

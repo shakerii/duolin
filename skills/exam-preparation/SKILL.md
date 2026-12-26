@@ -80,10 +80,18 @@ IELTS Academic + Business English + software engineering →
 - Goals dashboard shows skill coverage, practice history, unofficial estimates, weaknesses, and recommendations per goal.
 - Custom rubrics must still go through the evaluation contract and versioning rules.
 
+## Current Phase 11 notes
+
+- Catalog frameworks live in `src/server/modules/catalog/goal-frameworks.ts` and are seeded as `GoalFrameworkConfig`.
+- IELTS uses unofficial 0–9 half-bands, TOEFL unofficial 0–120 totals, PTE unofficial 10–90 scores, and Cambridge an unofficial 80–230 practice scale.
+- Evaluation stores `goalFrameworkConfigId`, `appliedGoalIds`, and the rubric version such as `ielts-academic.v1.short-answer`.
+- Custom rubric saves create a new framework version and supersede the previous one.
+- `/goals` is the goals dashboard. Combined goals influence `recommend.v2` and generation context.
+
 ## Checklist
 
-- [ ] Goal catalog is data, not UI switches
-- [ ] Exam config is versioned
-- [ ] Rubric version stored on evaluations
-- [ ] UI labels scores as unofficial
-- [ ] Multiple goals can apply to one recommendation
+- [x] Goal catalog is data, not UI switches
+- [x] Exam config is versioned
+- [x] Rubric version stored on evaluations
+- [x] UI labels scores as unofficial
+- [x] Multiple goals can apply to one recommendation

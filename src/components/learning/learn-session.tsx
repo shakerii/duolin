@@ -50,6 +50,8 @@ type PracticeEvaluation = {
   positiveObservations: unknown;
   learnerFeedback: string;
   unofficialExamScore: boolean;
+  unofficialDisclaimer: string | null;
+  rubricVersion: string;
   cardExplanation: string | null;
 };
 
@@ -240,8 +242,12 @@ export function LearnSession() {
             {`Attempt score ${Math.round(evaluation.overallScore * 100)}. This is performance on this activity, not a skill estimate.`}
           </p>
           {evaluation.unofficialExamScore ? (
-            <p className="text-sm text-muted-foreground">Any exam-related score here is unofficial practice feedback.</p>
+            <p className="text-sm text-muted-foreground">
+              {evaluation.unofficialDisclaimer ??
+                "Any exam-related score here is unofficial practice feedback, not an official exam result."}
+            </p>
           ) : null}
+          <p className="text-sm text-muted-foreground">Rubric {evaluation.rubricVersion}</p>
           <ul className="space-y-1 text-sm">
             {asScoreMap(evaluation.dimensionScores).map(([dimension, score]) => (
               <li key={dimension}>

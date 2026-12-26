@@ -86,6 +86,9 @@ export async function evaluateShortAnswer(input: {
     rubricVersion: input.rubric.version,
     evaluationLogicVersion: EVALUATION_LOGIC_VERSION,
     unofficialExamScore: input.rubric.unofficialExamScore,
+    frameworkConfigId: input.rubric.frameworkConfigId,
+    appliedGoalIds: input.rubric.appliedGoalIds,
+    unofficialDisclaimer: input.rubric.unofficialDisclaimer,
     modality: "PRODUCTION",
     evaluatorConfidence: average(Object.values(normalized.dimensionConfidence)),
   };
@@ -115,10 +118,14 @@ export function formatShortAnswerEvaluationPrompt(input: {
     input.sampleAnswer ? `Sample answer: ${input.sampleAnswer}` : "Sample answer: none",
     `Rubric dimensions: ${input.rubric.dimensions.map((dimension) => dimension.id).join(", ")}`,
     `Rubric notes: ${input.rubric.notes}`,
+    input.rubric.unofficialDisclaimer
+      ? `Scoring label: ${input.rubric.unofficialDisclaimer}`
+      : "Scoring label: practice feedback",
     input.objectiveTitles.length > 0
       ? `Objectives: ${input.objectiveTitles.join(" | ")}`
       : "Objectives: none",
     "Score only the listed rubric dimensions.",
+    "Do not claim an official exam score, band, or certificate result.",
     "----- LEARNER ANSWER -----",
     input.answer,
     "----- END LEARNER ANSWER -----",
@@ -138,6 +145,9 @@ function normalizeOpenEvaluation(
   | "rubricVersion"
   | "evaluationLogicVersion"
   | "unofficialExamScore"
+  | "frameworkConfigId"
+  | "appliedGoalIds"
+  | "unofficialDisclaimer"
   | "modality"
   | "evaluatorConfidence"
 > & { suggestedNextObjectiveSlug?: string } {

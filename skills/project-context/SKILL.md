@@ -114,6 +114,7 @@ These remain true unless an ADR changes them:
 - Phase 8 recommendation is documented in ADR 017. Dashboard shows today’s recommended card.
 - Phase 9 teaching is documented in ADR 018. Learn offers an optional explanation after evaluation.
 - Phase 10 spaced repetition and notifications are documented in ADR 019. Dashboard due reviews and Settings reminder preferences are live.
+- Phase 11 exam preparation and learning goals are documented in ADR 020. `/goals` shows unofficial estimates from versioned frameworks.
 
 ## Checklist
 

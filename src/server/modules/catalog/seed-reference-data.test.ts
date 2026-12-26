@@ -39,5 +39,11 @@ describeIfDb("seedReferenceData", () => {
     expect(speaking?.parentId).toBeNull();
     expect(fluency?.parent?.slug).toBe("speaking");
     expect(first.practiceCards).toBeGreaterThanOrEqual(42);
+    expect(first.goalFrameworks).toBeGreaterThanOrEqual(GOAL_CATALOG.length);
+
+    const ielts = await prisma.goalFrameworkConfig.findUnique({ where: { slug: "ielts-academic.v1" } });
+    const toefl = await prisma.goalFrameworkConfig.findUnique({ where: { slug: "toefl-ibt.v1" } });
+    expect(ielts?.status).toBe("ACTIVE");
+    expect(toefl?.frameworkKey).toBe("toefl-ibt");
   }, 20000);
 });
