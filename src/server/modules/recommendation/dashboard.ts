@@ -3,6 +3,7 @@ import { getPrisma } from "@/server/db/client";
 import { listUserGoals } from "@/server/modules/goals/service";
 import { listLearnerSkillStates } from "@/server/modules/skills/service";
 import { listWeaknesses } from "@/server/modules/weaknesses/service";
+import { listDueReviews } from "@/server/modules/reviews/service";
 import { getTodayRecommendation, resolveRecommendationLanguage, type RecommendationDeps } from "./service";
 
 export async function getLearnerDashboard(
@@ -16,7 +17,7 @@ export async function getLearnerDashboard(
     getTodayRecommendation(userId, { languageId: language.id }, { prisma }),
     listWeaknesses(userId, { languageId: language.id, take: 3 }),
     listLearnerSkillStates(userId, { languageId: language.id, take: 50 }),
-    listDueReviews(prisma, userId, language.id),
+    listDueReviews(userId, { languageId: language.id, take: 3 }, { prisma }),
     listRecentActivity(prisma, userId, language.id),
     summarizeGoalProgress(prisma, userId, language.id),
   ]);
@@ -40,44 +41,6 @@ export async function getLearnerDashboard(
     dueReviews,
     recentActivity,
     goals,
-  };
-}
-
-async function listDueReviews(prisma: PrismaClient, userId: string, languageId: string) {
-  const where = {
-    userId,
-    status: "ACTIVE" as const,
-    nextReviewAt: { lte: new Date() },
-    card: { languageId },
-  };
-  const [count, rows] = await Promise.all([
-    prisma.reviewSchedule.count({ where }),
-    prisma.reviewSchedule.findMany({
-      where,
-      orderBy: { nextReviewAt: "asc" },
-      take: 3,
-      include: {
-        card: {
-          select: {
-            id: true,
-            cardType: true,
-            difficulty: true,
-            instructions: true,
-          },
-        },
-      },
-    }),
-  ]);
-
-  return {
-    count,
-    items: rows.map((row) => ({
-      cardId: row.cardId,
-      nextReviewAt: row.nextReviewAt,
-      cardType: row.card.cardType,
-      difficulty: row.card.difficulty,
-      instructions: row.card.instructions,
-    })),
   };
 }
 

@@ -49,7 +49,7 @@ Private cards require `ownerUserId`. Shared cards survive user deletion; ownersh
 
 `DiagnosticSession` identifies resumable diagnostics and stores `currentIndex`, `itemLimit`, and the selected item `plan`. `CardAttempt.kind` distinguishes diagnostic, practice, review, and interview attempts. Diagnostic attempts require `diagnosticSessionId`. Practice attempts store `rawAnswer`, `hintUsed`, and `attemptScore`.
 
-`Evaluation` is versioned per attempt. Attempt score stays on the attempt; skill estimates live elsewhere. Practice evaluations record evaluator kind, provider, model, prompt version, rubric version, and evaluation logic version. `UserCardState` tracks per-user exposure and last score. Review schedules are not written by Phase 6.
+`Evaluation` is versioned per attempt. Attempt score stays on the attempt; skill estimates live elsewhere. Practice evaluations record evaluator kind, provider, model, prompt version, rubric version, and evaluation logic version. `UserCardState` tracks per-user exposure, last score, and suspension. After Phase 10 practice evaluation, `ReviewSchedule` stores the next review, interval, recall quality, algorithm version, and suspension.
 
 ## Learner intelligence
 
@@ -67,8 +67,8 @@ Private cards require `ownerUserId`. Shared cards survive user deletion; ownersh
 
 ## Memory, ops, interview, audio
 
-- `UserCardState` and `ReviewSchedule` keep progress and due reviews off the card record.
-- `Notification` uses a unique idempotency key. Preferences include timezone and quiet hours.
+- `UserCardState` and `ReviewSchedule` keep progress and due reviews off the card record. `srs.v1` stores ease in `ReviewSchedule.difficulty`.
+- `Notification` uses a unique idempotency key and optional `readAt` for the in-app inbox. Preferences include timezone, quiet hours, channels, and reminder-type opt-outs.
 - `ContentGenerationJob`, `PromptVersion`, and `AIUsage` record generation and provider cost/latency.
 - Interview sessions store messages and versioned unofficial reports.
 - `AudioAsset` stores storage keys, not audio bytes.

@@ -17,9 +17,9 @@ Cross-session sources of truth: `AGENTS.md`, `skills/*/SKILL.md`, `docs/PROJECT_
 
 ## Current milestone
 
-**Completed:** Phase 9 — Teaching and concept explanation.
+**Completed:** Phase 10 — Spaced repetition and notifications.
 
-**Next:** Phase 10 — Spaced repetition and notifications.
+**Next:** Phase 11 — Exam preparation and learning goals.
 
 ---
 
@@ -345,7 +345,7 @@ Evidence now stores score, difficulty, hint use, assistance, modality, and error
 - [x] Recent activity
 - [x] Goal progress summary
 
-Recommendation `recommend.v1` ranks approved practiceable cards and persists the reason on `LearningRecommendation`. Learn uses the ranked card unless the learner opens a specific Explore card. Due-review inputs are read when schedules exist; interval calculation remains Phase 10. See ADR 017.
+Recommendation `recommend.v1` ranks approved practiceable cards and persists the reason on `LearningRecommendation`. Learn uses the ranked card unless the learner opens a specific Explore card. Due-review inputs are read when schedules exist. Interval calculation is Phase 10. See ADR 017 and ADR 019.
 
 ---
 
@@ -392,21 +392,25 @@ Teaching `teaching.explain.v1` is a separate prompt from evaluation. Learn offer
 
 ### Scheduling
 
-- [ ] UserCardState + ReviewSchedule
-- [ ] Outcomes: incorrect, partial, assisted, independent, high confidence
-- [ ] Algorithm version stored on the schedule
-- [ ] Suspension status
-- [ ] Distinguish learning reviews, user reminders, and general notifications
-- [ ] Tests: interval calculations
+- [x] UserCardState + ReviewSchedule
+- [x] Outcomes: incorrect, partial, assisted, independent, high confidence
+- [x] Algorithm version stored on the schedule
+- [x] Suspension status
+- [x] Distinguish learning reviews, user reminders, and general notifications
+- [x] Tests: interval calculations
+
+After a practice evaluation, `srs.v1` writes `UserCardState` and `ReviewSchedule`. Intervals follow recall quality. Suspended cards stay out of due-review lists. See ADR 019.
 
 ### Notifications
 
-- [ ] Provider-independent notification service
-- [ ] In-app, email, web push adapters
-- [ ] Preferences, timezone, quiet hours
-- [ ] BullMQ delivery with retries
-- [ ] Idempotency keys and delivery status
-- [ ] Tests: no duplicate delivery for the same reminder
+- [x] Provider-independent notification service
+- [x] In-app, email, web push adapters
+- [x] Preferences, timezone, quiet hours
+- [x] BullMQ delivery with retries
+- [x] Idempotency keys and delivery status
+- [x] Tests: no duplicate delivery for the same reminder
+
+In-app delivery is persisted. Email and web push currently use log adapters. Quiet hours delay delivery. Idempotency keys prevent duplicate reminders. See ADR 019.
 
 ---
 

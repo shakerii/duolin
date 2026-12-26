@@ -8,6 +8,8 @@ import { skillRouter } from "./routers/skill";
 import { topicRouter } from "./routers/topic";
 import { userRouter } from "./routers/user";
 import { recommendationRouter } from "./routers/recommendation";
+import { reviewRouter } from "./routers/review";
+import { notificationRouter } from "./routers/notification";
 import { teachingRouter } from "./routers/teaching";
 import { weaknessRouter } from "./routers/weakness";
 import { createTRPCRouter } from "./trpc";
@@ -24,6 +26,8 @@ export const appRouter = createTRPCRouter({
   learning: learningRouter,
   weakness: weaknessRouter,
   recommendation: recommendationRouter,
+  review: reviewRouter,
+  notification: notificationRouter,
   teaching: teachingRouter,
 });
 

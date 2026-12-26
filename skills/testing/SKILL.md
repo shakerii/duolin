@@ -72,7 +72,7 @@ When the UI exists, cover at least:
 8. Evaluation and explanation
 9. Skill-state change
 
-The practice E2E path is `e2e/learn.spec.ts` and now includes evaluation plus a teaching explanation and concept check. Weakness detection is covered by detector fixtures and the weaknesses service integration test. Recommendation ranking is covered by `recommend.v1` fixtures and the recommendation service integration test. Teaching prompt isolation, schema validation, and persistence are covered by the teaching tests.
+The practice E2E path is `e2e/learn.spec.ts` and now includes evaluation, a teaching explanation, a concept check, and the next review schedule. Weakness detection is covered by detector fixtures and the weaknesses service integration test. Recommendation ranking is covered by `recommend.v1` fixtures and the recommendation service integration test. Teaching prompt isolation, schema validation, and persistence are covered by the teaching tests. SRS intervals and notification idempotency are covered by Phase 10 unit and integration tests.
 10. Due review
 11. Interview session
 12. Interview report

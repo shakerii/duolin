@@ -119,6 +119,13 @@ describeIfDb("practice learning service", () => {
     });
     expect(state).not.toBeNull();
     expect(attempt.attemptScore).not.toBe(state?.estimatedAbility);
+
+    const schedule = await prisma.reviewSchedule.findUnique({
+      where: { userId_cardId: { userId, cardId: card.id } },
+    });
+    expect(schedule?.algorithmVersion).toBe("srs.v1");
+    expect(schedule?.lastHintUsed).toBe(true);
+    expect(schedule?.lastRecallQuality).toBe("ASSISTED");
   });
 
   it("evaluates a short-answer card through the mock LLM path", async () => {

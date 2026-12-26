@@ -3,6 +3,8 @@ import "dotenv/config";
 import { Worker } from "bullmq";
 import { getRuntimePrisma } from "@/server/db/runtime-client";
 import { processContentGenerationJob } from "@/server/modules/content/generation";
+import { deliverNotification, sweepDueNotifications } from "@/server/modules/notifications/service";
+import { enqueueNotificationSweep } from "../notifications";
 import { getQueueConnection } from "../queues/connection";
 import { QUEUE_NAMES } from "../queues";
 
@@ -24,6 +26,20 @@ async function main() {
             return { ok: true, queue: name, jobId };
           }
 
+          if (name === QUEUE_NAMES.notifications) {
+            if (job.name === "sweep") {
+              const result = await sweepDueNotifications({ prisma });
+              return { ok: true, queue: name, processed: result.processed };
+            }
+            const notificationId =
+              typeof job.data?.notificationId === "string" ? job.data.notificationId : null;
+            if (!notificationId) {
+              throw new Error("notifications job is missing notificationId");
+            }
+            await deliverNotification(notificationId, { prisma });
+            return { ok: true, queue: name, notificationId };
+          }
+
           console.log(`[worker] received ${name} job ${job.id ?? "unknown"}`);
           return { ok: true, queue: name };
         },
@@ -35,6 +51,12 @@ async function main() {
     worker.on("failed", (job, error) => {
       console.error(`[worker] ${worker.name} job ${job?.id ?? "unknown"} failed`, error);
     });
+  }
+
+  try {
+    await enqueueNotificationSweep();
+  } catch (error) {
+    console.warn("[worker] could not register notification sweep", error);
   }
 
   console.log(`[worker] listening on ${workers.length} queues`);

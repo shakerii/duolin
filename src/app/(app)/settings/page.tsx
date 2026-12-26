@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { SignOutButton } from "@/components/auth/sign-out-button";
+import { NotificationPreferencesForm } from "@/components/settings/notification-preferences";
 import { SettingsPreferences } from "@/components/settings/settings-preferences";
 import { requireOnboardedSession } from "@/server/auth/session";
 import { getCurrentUser } from "@/server/modules/users/service";
@@ -36,6 +37,15 @@ async function SettingsContent() {
         <h2 className="text-sm font-medium">Languages</h2>
         <div className="mt-4">
           <SettingsPreferences />
+        </div>
+      </section>
+      <section className="rounded-xl border border-border bg-card p-5 shadow-sm">
+        <h2 className="text-sm font-medium">Reminders</h2>
+        <p className="mt-2 text-sm text-muted-foreground">
+          Timezone, quiet hours, and channel choices apply to review reminders. Delivery can wait until quiet hours end.
+        </p>
+        <div className="mt-4">
+          <NotificationPreferencesForm />
         </div>
       </section>
     </div>

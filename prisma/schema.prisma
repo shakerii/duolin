@@ -1069,11 +1069,13 @@ model Notification {
   deliveredAt    DateTime?
   lastError      String?
   attemptCount   Int                        @default(0)
+  readAt         DateTime?
   createdAt      DateTime                   @default(now())
   updatedAt      DateTime                   @updatedAt
 
   @@index([userId, status, scheduledFor])
   @@index([status, scheduledFor])
+  @@index([userId, channel, readAt, createdAt])
 }
 
 // ---------------------------------------------------------------------------

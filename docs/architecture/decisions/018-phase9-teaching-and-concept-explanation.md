@@ -21,7 +21,7 @@ Phase 6 evaluates practice answers, and ADR 008 requires teaching to stay a sepa
 ## Consequences
 
 - Learn shows evaluation first, then an optional teaching panel, then the next recommended card.
-- Review scheduling and reminder requests remain Phase 10.
+- Review scheduling and reminder requests are Phase 10.
 - History remains unavailable as a dedicated page, even though teaching sessions are stored.
 
 ## Alternatives considered

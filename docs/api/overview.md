@@ -55,6 +55,8 @@ tRPC:
 - `weakness.list` / `weakness.get` / `weakness.interpret`
 - `recommendation.today` / `recommendation.dashboard`
 - `teaching.request` / `teaching.submitPractice`
+- `review.due` / `review.get` / `review.setSuspended`
+- `notification.preferences` / `notification.savePreferences` / `notification.inbox` / `notification.markRead` / `notification.requestReminder`
 
 ## Foundation
 

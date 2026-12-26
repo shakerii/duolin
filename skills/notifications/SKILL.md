@@ -78,6 +78,14 @@ Use an idempotency key such as:
 - Cap notifications per user per day
 - Authenticate all preference changes
 
+Phase 10 notes:
+
+- Preferences, quiet hours, and delivery live in `src/server/modules/notifications/`.
+- In-app delivery is persisted. Email and web push currently use log adapters until a live vendor is chosen.
+- Idempotency keys use `userId:kind:subjectId:scheduledFor:channel`.
+- Quiet hours delay delivery. Opt-outs skip the reminder.
+- `pnpm worker` delivers queued notifications and runs a one-minute sweep.
+
 ## Checklist
 
 - [ ] Preferences and quiet hours checked

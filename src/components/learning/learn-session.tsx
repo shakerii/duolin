@@ -10,6 +10,7 @@ import {
   PracticeCardRenderer,
   type PracticeAnswerDraft,
 } from "@/components/learning/card-renderers";
+import { ReviewPanel } from "@/components/learning/review-panel";
 import { TeachingPanel } from "@/components/learning/teaching-panel";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -52,6 +53,15 @@ type PracticeEvaluation = {
   cardExplanation: string | null;
 };
 
+type ReviewSchedule = {
+  cardId: string;
+  nextReviewAt: Date | string;
+  intervalDays: number;
+  recallQuality: string | null;
+  algorithmVersion: string;
+  suspended: boolean;
+};
+
 function asStringList(value: unknown): string[] {
   return Array.isArray(value) ? value.filter((item): item is string => typeof item === "string") : [];
 }
@@ -73,6 +83,7 @@ export function LearnSession() {
   const [answer, setAnswer] = useState<PracticeAnswerDraft>({ text: "" });
   const [hint, setHint] = useState<string | null>(null);
   const [evaluation, setEvaluation] = useState<PracticeEvaluation | null>(null);
+  const [review, setReview] = useState<ReviewSchedule | null>(null);
   const [emptyLanguage, setEmptyLanguage] = useState<string | null>(null);
   const [emptyReason, setEmptyReason] = useState<string | null>(null);
   const [recommendationReason, setRecommendationReason] = useState<string | null>(null);
@@ -89,6 +100,7 @@ export function LearnSession() {
         if (result.empty || !result.item) {
           setItem(null);
           setEvaluation(null);
+          setReview(null);
           setRecommendationReason(result.recommendation?.reason ?? null);
           setEmptyReason(result.recommendation?.reason ?? null);
           setEmptyLanguage(result.language?.name ?? "this language");
@@ -100,6 +112,7 @@ export function LearnSession() {
         setItem(result.item);
         setAnswer(emptyAnswerForCard(result.item.card));
         setEvaluation(result.evaluation);
+        setReview(result.review ?? null);
       },
       onError: (mutationError) => {
         setStarted(true);
@@ -126,6 +139,7 @@ export function LearnSession() {
           setItem(result.item);
         }
         setEvaluation(result.evaluation);
+        setReview(result.review ?? null);
       },
       onError: (mutationError) => setError(mutationError.message),
     }),
@@ -262,6 +276,7 @@ export function LearnSession() {
       ) : null}
 
       {evaluation ? <TeachingPanel key={item.attemptId} attemptId={item.attemptId} /> : null}
+      {evaluation ? <ReviewPanel cardId={item.card.id} review={review} /> : null}
 
       {error ? <p className="text-sm text-amber-700 dark:text-amber-300">{error}</p> : null}
 
@@ -290,6 +305,7 @@ export function LearnSession() {
             disabled={startMutation.isPending}
             onClick={() => {
               setEvaluation(null);
+              setReview(null);
               setHint(null);
               startMutation.mutate({});
             }}

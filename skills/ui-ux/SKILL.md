@@ -60,7 +60,7 @@ Show today’s recommendation, important weaknesses, improving skills, due revie
 
 Do not turn the dashboard into a dense analytics wall.
 
-Current Dashboard slice: today’s recommendation with an explainable reason, important weaknesses, improving skills, due reviews, recent activity, and goal-progress estimates. Interview entry stays unavailable.
+Current Dashboard slice: today’s recommendation with an explainable reason, important weaknesses, improving skills, due reviews, in-app notifications, recent activity, and goal-progress estimates. Interview entry stays unavailable.
 
 ### Learning
 
@@ -79,7 +79,7 @@ After submit, stay in flow:
 
 Do not force multi-page navigation for a simple card.
 
-Current Learn slice: render the card, optional hint, submit, then show evaluation, attempt score, dimension scores, detected errors, suggested corrections, stored card explanation, an optional concept explanation, recommendation reason, and next card. Teaching supports simple, detailed, more examples, preferred-language, original-language, and a short concept check. Reminder requests come later. Show loading, empty, and error states. Keep the UI focused on one card.
+Current Learn slice: render the card, optional hint, submit, then show evaluation, attempt score, dimension scores, detected errors, suggested corrections, stored card explanation, an optional concept explanation, the next review schedule, a reminder request, recommendation reason, and next card. Teaching supports simple, detailed, more examples, preferred-language, original-language, and a short concept check. Show loading, empty, and error states. Keep the UI focused on one card.
 
 ### Skills
 

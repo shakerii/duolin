@@ -2,7 +2,7 @@
 
 Snapshot for coding agents. Update after every significant milestone.
 
-Last updated: 2026-12-25
+Last updated: 2026-12-26
 
 ## What this is
 
@@ -10,7 +10,7 @@ Duolin is a new adaptive language-learning platform. The repository started empt
 
 ## What has been implemented
 
-- Project knowledge system: `AGENTS.md`, `docs/ROADMAP.md`, `skills/*/SKILL.md`, ADRs 001–017
+- Project knowledge system: `AGENTS.md`, `docs/ROADMAP.md`, `skills/*/SKILL.md`, ADRs 001–019
 - Supporting docs under `docs/product`, `docs/ai`, `docs/database`, `docs/api`
 - Runnable foundation:
   - Next.js App Router shell (landing, dashboard, unavailable feature pages)
@@ -80,12 +80,21 @@ Duolin is a new adaptive language-learning platform. The repository started empt
   - Structured explanations in the preferred explanation language, with original-language, detailed, more-examples, and simple modes
   - Short concept check scored deterministically; understood / not understood is stored
   - Teaching sessions, explanation versions, and practice checks persisted; expected answers stay on the server
+- Phase 10 spaced repetition and notifications:
+  - Practice evaluations write `UserCardState` and versioned `ReviewSchedule` rows through `srs.v1`
+  - Intervals respond to incorrect, partial, assisted, independent, and high-confidence recall
+  - Suspended cards stay out of due-review lists and recommendation ranking
+  - Learning reviews, user reminders, and general notifications are separate kinds
+  - Preferences cover timezone, quiet hours, channels, and reminder-type opt-outs
+  - In-app inbox plus log adapters for email and web push
+  - BullMQ delivery with retries, unique idempotency keys, and a worker sweep
+  - Learn shows the next review and can request a reminder; Settings stores reminder preferences
 
 Not implemented yet:
 
-- Spaced-repetition scheduling and notifications
 - Exams, interviews, audio
 - Production deployment
+- Live email and web-push vendors
 - AI usage logging on later interview and related operations
 
 Do not treat foundation scaffolding, unused tables, or the diagnostic seed bank as a completed learning product. Schema for later phases exists; those features are not built.
@@ -104,6 +113,7 @@ Do not treat foundation scaffolding, unused tables, or the diagnostic seed bank 
 - Phase 7 deterministic weakness detection; `/skills` explains hypotheses (ADR 016)
 - Phase 8 deterministic recommendation; `/dashboard` shows today’s card (ADR 017)
 - Phase 9 teaching after evaluation; `/learn` offers an optional explanation (ADR 018)
+- Phase 10 spaced repetition and notifications; dashboard due reviews and Settings reminders (ADR 019)
 
 See `AGENTS.md` for folder and dependency rules.
 
@@ -134,7 +144,7 @@ See `docs/database/schema.md`.
 - Generation usage: prompt versions and `AIUsage` rows for card generation, quality check, embeddings, short-answer evaluation, teaching explanations, and optional weakness interpretation
 - TTS/STT: interfaces only
 - Storage: local disk helper
-- Notifications: schema only
+- Notifications: in-app delivery plus log adapters for email and web push; BullMQ worker and sweep
 - Redis/Postgres: Docker Compose on host ports 5433 and 6380
 
 ## Completed milestones
@@ -152,6 +162,7 @@ See `docs/database/schema.md`.
 - Learners can inspect evidence-backed weakness hypotheses and the attempts that support them
 - Learners receive an explainable next-card recommendation and a dashboard summary of weaknesses, improving skills, due reviews, activity, and goals
 - Learners can request a concept explanation after evaluation, switch explanation depth or language, and complete a short understanding check
+- Learners receive versioned review schedules after practice, due-review reminders that respect preferences, and an in-app notification inbox
 
 ## Current blockers
 
@@ -160,8 +171,8 @@ See `docs/database/schema.md`.
 
 ## Next recommended tasks
 
-1. Phase 10: spaced repetition and notifications
-2. Phase 11: exam preparation and learning goals
+1. Phase 11: exam preparation and learning goals
+2. Phase 12: AI interview simulator
 
 Follow `docs/ROADMAP.md`. Do not skip to interview, exam, or audio features.
 
@@ -187,10 +198,11 @@ List/query APIs in later phases must paginate and must use transactions for mult
 - Generated cards created without a skill filter can lack skill and topic links
 - Teaching explanations currently run inline when the learner requests them
 - Teaching concept checks are scored against accepted answers; they write assisted evidence and do not confirm weaknesses
-- History is still unavailable even though attempts, evaluations, teaching sessions, and weakness explanations are stored
+- History is still unavailable even though attempts, evaluations, teaching sessions, review schedules, and weakness explanations are stored
 - Weakness detection currently runs inline after diagnostic and practice evaluation, and again when Skills or recommendation loads so earlier evidence can form hypotheses
-- Review schedules are read by recommendation and the dashboard, but interval calculation and due-review creation remain Phase 10
-- Dashboard due reviews stay empty until Phase 10 writes `ReviewSchedule` rows
+- Diagnostic attempts and teaching concept checks do not create review schedules
+- Email and web-push notifications currently write to application logs rather than a live vendor
+- `pnpm worker` must be running for delayed reminder delivery; a sweep also delivers due rows if enqueue fails
 - Generation currently supports multiple choice, fill in the blank, and short answer
 - Mock generation produces deterministic English placeholder cards
 - Short-answer evaluation currently runs inline on submit

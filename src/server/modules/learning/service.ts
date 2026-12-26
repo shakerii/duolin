@@ -26,6 +26,7 @@ import {
   persistManualRecommendation,
 } from "@/server/modules/recommendation/service";
 import { detectWeaknessesAfterAttempt } from "@/server/modules/weaknesses/service";
+import { enqueueReviewReminders, getReviewSchedule, recordPracticeReview } from "@/server/modules/reviews/service";
 import { practiceCardInclude, toPublicPracticeContent } from "./present";
 import type { StartPracticeInput, SubmitPracticeAnswerInput } from "./schemas";
 
@@ -111,6 +112,7 @@ export async function startOrResumePractice(userId: string, input: StartPractice
       item: null,
       evaluation: null,
       recommendation: ranked,
+      review: null,
     };
   }
 
@@ -126,6 +128,7 @@ export async function startOrResumePractice(userId: string, input: StartPractice
     item: toPublicItem(opened.attempt),
     evaluation: null,
     recommendation,
+    review: null,
   };
 }
 
@@ -189,7 +192,10 @@ async function evaluateSubmittedAttempt(userId: string, attemptId: string, deps:
   const attempt = await requireOwnedPracticeAttempt(prisma, userId, attemptId);
 
   if (attempt.status === "EVALUATED" && attempt.evaluations[0]) {
-    return toSubmitResult(attempt, attempt.evaluations[0]);
+    return {
+      ...toSubmitResult(attempt, attempt.evaluations[0]),
+      review: await getReviewSchedule(userId, attempt.cardId, prisma),
+    };
   }
   if (attempt.status !== "SUBMITTED" || attempt.rawAnswer == null) {
     throw new DomainError("CONFLICT", "Submit an answer before evaluation.");
@@ -219,7 +225,7 @@ async function evaluateSubmittedAttempt(userId: string, attemptId: string, deps:
 
   const submittedAt = attempt.submittedAt ?? new Date();
 
-  const saved = await withTransaction(async (tx) => {
+  const persisted = await withTransaction(async (tx) => {
     const current = await tx.cardAttempt.findFirst({
       where: { id: attempt.id, userId },
       include: { evaluations: true },
@@ -228,7 +234,7 @@ async function evaluateSubmittedAttempt(userId: string, attemptId: string, deps:
       throw new DomainError("NOT_FOUND", "Practice attempt not found.");
     }
     if (current.status === "EVALUATED" && current.evaluations[0]) {
-      return current.evaluations[0];
+      return { evaluation: current.evaluations[0], review: null };
     }
 
     const created = await tx.evaluation.create({
@@ -313,31 +319,29 @@ async function evaluateSubmittedAttempt(userId: string, attemptId: string, deps:
       now: submittedAt,
     });
 
-    await tx.userCardState.upsert({
-      where: { userId_cardId: { userId, cardId: attempt.cardId } },
-      update: {
-        lastReviewedAt: submittedAt,
-        lastScore: evaluation.overallScore,
-        exposureCount: { increment: 1 },
-      },
-      create: {
-        userId,
-        cardId: attempt.cardId,
-        lastReviewedAt: submittedAt,
-        lastScore: evaluation.overallScore,
-        exposureCount: 1,
-      },
+    const review = await recordPracticeReview(tx, {
+      userId,
+      cardId: attempt.cardId,
+      score: evaluation.overallScore,
+      hintUsed: attempt.hintUsed,
+      assistanceLevel: attempt.assistanceLevel,
+      reviewedAt: submittedAt,
     });
 
     await consumeRecommendationsForCard(tx, userId, attempt.languageId, attempt.cardId);
 
-    return created;
+    return { evaluation: created, review };
   }, prisma);
+
+  if (persisted.review) {
+    await enqueueReviewReminders(userId, attempt.cardId, prisma);
+  }
 
   return {
     empty: false as const,
     item: toPublicItem({ ...attempt, status: "EVALUATED", hintUsed: attempt.hintUsed }),
-    evaluation: toPublicEvaluation(saved, attempt.card.explanation),
+    evaluation: toPublicEvaluation(persisted.evaluation, attempt.card.explanation),
+    review: persisted.review,
   };
 }
 
@@ -553,5 +557,6 @@ function toSubmitResult(
     item: toPublicItem(attempt),
     evaluation: toPublicEvaluation(saved, attempt.card.explanation),
     recommendation: null,
+    review: null,
   };
 }

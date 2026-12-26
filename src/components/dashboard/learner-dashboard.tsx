@@ -2,6 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
+import { NotificationInbox } from "@/components/dashboard/notification-inbox";
 import { Badge } from "@/components/ui/badge";
 import { useTRPC } from "@/trpc/client";
 
@@ -120,7 +121,7 @@ export function LearnerDashboard() {
           <h2 className="text-sm font-medium">Due reviews</h2>
           {data.dueReviews.count === 0 ? (
             <p className="mt-3 text-sm text-muted-foreground">
-              No reviews are due. Review scheduling arrives with the spaced-repetition phase.
+              No reviews are due. After you practice a card, the next review is scheduled from recall quality.
             </p>
           ) : (
             <ul className="mt-3 space-y-2">
@@ -159,6 +160,13 @@ export function LearnerDashboard() {
           )}
         </section>
       </div>
+
+      <section className="rounded-xl border border-border bg-card p-5 shadow-sm">
+        <h2 className="text-sm font-medium">Notifications</h2>
+        <div className="mt-3">
+          <NotificationInbox />
+        </div>
+      </section>
 
       <section className="rounded-xl border border-border bg-card p-5 shadow-sm">
         <h2 className="text-sm font-medium">Recent activity</h2>
